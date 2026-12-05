@@ -19,10 +19,6 @@
 /**
  * Strings for component 'block_muprogmyoverview', language 'it'.
  *
- * NOTE: This Italian translation was produced automatically by an AI language
- * model and has not yet been reviewed by a human translator. Corrections are
- * welcome.
- *
  * @package    block_muprogmyoverview
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -32,7 +28,7 @@ $string['addtofavourites'] = 'Aggiungi programma ai preferiti';
 $string['all'] = 'Tutti';
 $string['allincludinghidden'] = 'Tutti (inclusi rimossi dalla visualizzazione)';
 $string['aria:addtofavourites'] = 'Inserisci tra i preferiti';
-$string['aria:allprograms'] = 'Visualizza tutti i programmi eccetto i programmi rimossi dalla visualizzazione';
+$string['aria:allprograms'] = 'Visualizza tutti i programmi eccetto quelli rimossi dalla visualizzazione';
 $string['aria:allprogramsincludinghidden'] = 'Visualizza tutti i programmi';
 $string['aria:card'] = 'Passa alla vista matrice';
 $string['aria:controls'] = 'Controlli panoramica dei miei programmi';
@@ -62,7 +58,7 @@ $string['description'] = 'Dettagli';
 $string['displaycategories'] = 'Visualizza categorie';
 $string['displaycategories_help'] = 'Visualizza la categoria del programma negli elementi dei programmi nella dashboard, nelle viste matrice, elenco e dettagli.';
 $string['duedate'] = 'Data limite';
-$string['event_my_programs_viewed'] = 'Pagina I miei programmi visualizzata';
+$string['event_my_programs_viewed'] = 'Visualizzazione della pagina I miei programmi';
 $string['favourites'] = 'Preferiti';
 $string['future'] = 'Futuri';
 $string['hidden'] = 'Programmi rimossi dalla visualizzazione';
