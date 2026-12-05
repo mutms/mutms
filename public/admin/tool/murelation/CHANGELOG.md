@@ -4,6 +4,12 @@ Plugin versioning is derived from Moodle releases, it does not comply with the s
 
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
+## [v5.0.12.02](https://github.com/mutms/moodle-tool_murelation/compare/v5.0.12.01...v5.0.12.02) - 2026-12-04
+
+### Fixed
+
+- remove action was missing or failing with an error in the list of all team members of a framework
+
 ## [v5.0.12.01](https://github.com/mutms/moodle-tool_murelation/compare/v5.0.11.01...v5.0.12.01) - 2026-11-12
 
 ### Added
