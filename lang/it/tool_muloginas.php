@@ -19,10 +19,6 @@
 /**
  * Strings for component 'tool_muloginas', language 'it'.
  *
- * NOTE: This Italian translation was produced automatically by an AI language
- * model and has not yet been reviewed by a human translator. Corrections are
- * welcome.
- *
  * @package    tool_muloginas
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -43,7 +39,7 @@ $string['muloginas:loginas'] = 'Effettuare il login come altro utente in una fin
 $string['pluginname'] = 'Login come in finestra di navigazione in incognito';
 $string['popup_link'] = 'Fai clic con il pulsante destro del mouse su questo link e seleziona <strong>Apri link in finestra di navigazione in incognito</strong> o un\'opzione simile.';
 $string['privacy:metadata'] = 'Il plugin Login come non memorizza in modo permanente dati personali degli utenti';
-$string['privacy:metadata:targetuserid'] = 'Id dell\'utente di destinazione';
+$string['privacy:metadata:targetuserid'] = 'ID dell\'utente di destinazione';
 $string['privacy:metadata:tool_muloginas_request:tableexplanation'] = 'Token delle richieste "Login come"';
-$string['privacy:metadata:userid'] = 'Id dell\'utente';
+$string['privacy:metadata:userid'] = 'ID dell\'utente';
 $string['taskcron'] = 'Pulizia dei token "Login come"';
