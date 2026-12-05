@@ -19,10 +19,6 @@
 /**
  * Strings for component 'tool_mutrain', language 'it'.
  *
- * NOTE: This Italian translation was produced automatically by an AI language
- * model and has not yet been reviewed by a human translator. Corrections are
- * welcome.
- *
  * @package    tool_mutrain
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -47,8 +43,8 @@ $string['error_nocompletions'] = 'Non sono stati trovati completamenti relativi 
 $string['error_nocredits'] = 'Non è stato ancora ottenuto alcun credito';
 $string['error_noframeworks'] = 'Non sono stati trovati quadri dei crediti';
 $string['error_notrainingfields'] = 'Non sono disponibili campi personalizzati per i crediti formativi';
-$string['event_required_credits_reached'] = 'Crediti richiesti raggiunti dall\'utente';
-$string['event_required_credits_unreached'] = 'L\'utente non ha più i crediti richiesti';
+$string['event_required_credits_reached'] = 'Raggiungimento dei crediti richiesti';
+$string['event_required_credits_unreached'] = 'Perdita dei crediti richiesti';
 $string['field'] = 'Campo personalizzato';
 $string['field_add'] = 'Aggiungi campo';
 $string['field_remove'] = 'Rimuovi campo';
@@ -71,9 +67,9 @@ $string['pluginname'] = 'Crediti formativi';
 $string['privacy:metadata'] = 'Il plugin Crediti formativi non memorizza dati personali, ad eccezione delle cache dei completamenti e dei crediti.
 È possibile richiedere l\'eliminazione dei completamenti dei corsi e dei programmi per eliminare tutti i dati in cache.';
 $string['privacy:metadata:credits'] = 'Crediti ottenuti';
-$string['privacy:metadata:fieldid'] = 'Id del campo';
-$string['privacy:metadata:frameworkid'] = 'Id del quadro dei crediti';
-$string['privacy:metadata:instanceid'] = 'Id dell\'istanza';
+$string['privacy:metadata:fieldid'] = 'ID del campo';
+$string['privacy:metadata:frameworkid'] = 'ID del quadro dei crediti';
+$string['privacy:metadata:instanceid'] = 'ID dell\'istanza';
 $string['privacy:metadata:timecompleted'] = 'Data e ora del completamento';
 $string['privacy:metadata:timereached'] = 'Data e ora in cui è stato generato l\'evento di raggiungimento dei crediti richiesti';
 $string['privacy:metadata:tool_mutrain_completion:tableexplanation'] = 'Cache dei completamenti';
@@ -81,7 +77,7 @@ $string['privacy:metadata:tool_mutrain_credit:tableexplanation'] = 'Cache dei cr
 $string['privacy:metadata:userid'] = 'ID dell\'utente';
 $string['publicaccess'] = 'Pubblico';
 $string['requiredcredits'] = 'Crediti richiesti';
-$string['restrictafter'] = 'Solo ottenuti dopo';
+$string['restrictafter'] = 'Solo crediti ottenuti dopo';
 $string['restrictcontext'] = 'Limitato alla categoria';
 $string['selectcategory'] = 'Seleziona categoria';
 $string['specificsettings'] = 'Impostazioni del campo personalizzato per i crediti formativi';
