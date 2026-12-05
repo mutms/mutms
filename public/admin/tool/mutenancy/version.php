@@ -28,11 +28,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** @var stdClass $plugin */
 $plugin->component = 'tool_mutenancy';
-$plugin->version = 2026092202;
-$plugin->requires = 2026042005;
+$plugin->version = 2026092203;
+$plugin->requires = 2026042006;
 $plugin->supported = [502, 502];
 $plugin->incompatible = 503;
-$plugin->release = 'v5.2.5.01';
+$plugin->release = 'v5.2.6.01';
 
 $plugin->dependencies = [
     'tool_mulib' => 2026092002,

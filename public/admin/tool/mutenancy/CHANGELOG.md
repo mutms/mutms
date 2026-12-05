@@ -4,6 +4,10 @@ Plugin versioning is derived from Moodle releases, it does not comply with the s
 
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
+## [v5.2.6.01](https://github.com/mutms/moodle-tool_mutenancy/compare/v5.2.5.01...v5.2.6.01) - 2026-12-04
+
+- Compatible with Moodle 5.2.6
+
 ## [v5.2.5.01](https://github.com/mutms/moodle-tool_mutenancy/compare/v5.2.4.01...v5.2.5.01) - 2026-11-12
 
 ### Added
