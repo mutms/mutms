@@ -19,10 +19,6 @@
 /**
  * Strings for component 'tool_mucertify', language 'it'.
  *
- * NOTE: This Italian translation was produced automatically by an AI language
- * model and has not yet been reviewed by a human translator. Corrections are
- * welcome.
- *
  * @package    tool_mucertify
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -59,7 +55,7 @@ $string['certification_archive_info'] = 'L\'archiviazione della certificazione:
 L\'archiviazione è un passaggio obbligatorio prima di poter eliminare la certificazione.';
 $string['certification_create'] = 'Aggiungi certificazione';
 $string['certification_delete'] = 'Elimina certificazione';
-$string['certification_delete_info'] = 'Con l\'eliminazione della certificazione vengono eliminati tutti i suoi dati e vengono annullate le allocazioni degli utenti ai programmi.';
+$string['certification_delete_info'] = 'Con l\'eliminazione della certificazione vengono eliminati tutti i suoi dati e gli utenti vengono deallocati dai programmi.';
 $string['certification_move'] = 'Sposta certificazione';
 $string['certification_restore'] = 'Ripristina certificazione';
 $string['certification_restore_info'] = 'Il ripristino della certificazione annulla le modifiche effettuate durante la sua archiviazione.
@@ -104,21 +100,21 @@ $string['errornoassignments'] = 'Non sono state trovate assegnazioni alle certif
 $string['errornocertifications'] = 'Non sono state trovate certificazioni.';
 $string['errornomycertifications'] = 'Non sono state trovate certificazioni assegnate.';
 $string['errornorequests'] = 'Non sono state trovate richieste di certificazione';
-$string['event_assignment_archived'] = 'Assegnazione dell\'utente alla certificazione archiviata';
-$string['event_assignment_created'] = 'Utente assegnato alla certificazione';
-$string['event_assignment_deleted'] = 'Assegnazione dell\'utente alla certificazione annullata';
-$string['event_assignment_restored'] = 'Assegnazione dell\'utente alla certificazione ripristinata';
-$string['event_assignment_updated'] = 'Assegnazione dell\'utente alla certificazione aggiornata';
-$string['event_assignment_viewed'] = 'Assegnazione alla certificazione visualizzata';
-$string['event_certification_archived'] = 'Certificazione archiviata';
-$string['event_certification_created'] = 'Certificazione creata';
-$string['event_certification_deleted'] = 'Certificazione eliminata';
-$string['event_certification_restored'] = 'Certificazione ripristinata';
-$string['event_certification_updated'] = 'Certificazione aggiornata';
-$string['event_period_certified'] = 'Utente certificato';
-$string['event_period_created'] = 'Periodo di certificazione creato';
-$string['event_period_deleted'] = 'Periodo di certificazione eliminato';
-$string['event_period_updated'] = 'Periodo di certificazione aggiornato';
+$string['event_assignment_archived'] = 'Archiviazione dell\'assegnazione alla certificazione';
+$string['event_assignment_created'] = 'Assegnazione di un utente alla certificazione';
+$string['event_assignment_deleted'] = 'Rimozione dell\'assegnazione alla certificazione';
+$string['event_assignment_restored'] = 'Ripristino dell\'assegnazione alla certificazione';
+$string['event_assignment_updated'] = 'Aggiornamento dell\'assegnazione alla certificazione';
+$string['event_assignment_viewed'] = 'Visualizzazione dell\'assegnazione alla certificazione';
+$string['event_certification_archived'] = 'Archiviazione certificazione';
+$string['event_certification_created'] = 'Creazione certificazione';
+$string['event_certification_deleted'] = 'Eliminazione certificazione';
+$string['event_certification_restored'] = 'Ripristino certificazione';
+$string['event_certification_updated'] = 'Aggiornamento certificazione';
+$string['event_period_certified'] = 'Certificazione dell\'utente';
+$string['event_period_created'] = 'Creazione periodo di certificazione';
+$string['event_period_deleted'] = 'Eliminazione periodo di certificazione';
+$string['event_period_updated'] = 'Aggiornamento periodo di certificazione';
 $string['evidence_default'] = 'Attestazione di default';
 $string['evidence_default_text'] = 'Caricamento di periodi di certificazione storici';
 $string['evidence_details'] = 'Dettagli dell\'attestazione';
@@ -144,14 +140,14 @@ $string['messageprovider:approval_reject_notification'] = 'Notifica di rifiuto d
 $string['messageprovider:approval_request_notification'] = 'Notifica di richiesta di approvazione della certificazione';
 $string['messageprovider:assignment_notification'] = 'Notifica di assegnazione alla certificazione';
 $string['messageprovider:cc_supervisor_notification'] = 'Copia delle notifiche sulle certificazioni dei subordinati';
-$string['messageprovider:unassignment_notification'] = 'Notifica di annullamento dell\'assegnazione alla certificazione';
+$string['messageprovider:unassignment_notification'] = 'Notifica di rimozione dell\'assegnazione alla certificazione';
 $string['messageprovider:valid_notification'] = 'Notifica di validità della certificazione';
 $string['mucertify:admin'] = 'Amministrazione avanzata delle certificazioni';
 $string['mucertify:assign'] = 'Assegnare utenti alle certificazioni';
 $string['mucertify:configurecustomfields'] = 'Configurare i campi personalizzati delle certificazioni';
 $string['mucertify:delete'] = 'Eliminare certificazioni';
 $string['mucertify:edit'] = 'Aggiungere e modificare certificazioni';
-$string['mucertify:unassign'] = 'Annullare l\'assegnazione degli utenti alle certificazioni';
+$string['mucertify:unassign'] = 'Rimuovere l\'assegnazione degli utenti alle certificazioni';
 $string['mucertify:view'] = 'Visualizzare la gestione delle certificazioni';
 $string['mucertify:viewcatalogue'] = 'Accedere al catalogo delle certificazioni';
 $string['mucertify:viewusercertifications'] = 'Visualizzare le certificazioni di altri utenti';
@@ -175,12 +171,12 @@ $string['notification_cc_supervisor_body'] = 'Gentile {$a->supervisor_fullname},
 
 ';
 $string['notification_cc_supervisor_subject'] = 'Notifica ({$a->supervisor_title}) - {$a->certification_fullname}';
-$string['notification_unassignment'] = 'Assegnazione dell\'utente annullata';
+$string['notification_unassignment'] = 'Assegnazione dell\'utente rimossa';
 $string['notification_unassignment_body'] = 'Gentile {$a->user_fullname},
 
-la tua assegnazione alla certificazione "{$a->certification_fullname}" è stata annullata.';
-$string['notification_unassignment_description'] = 'Notifica inviata agli utenti quando la loro assegnazione a una certificazione viene annullata.';
-$string['notification_unassignment_subject'] = 'Notifica di annullamento dell\'assegnazione alla certificazione';
+la tua assegnazione alla certificazione "{$a->certification_fullname}" è stata rimossa.';
+$string['notification_unassignment_description'] = 'Notifica inviata agli utenti quando la loro assegnazione a una certificazione viene rimossa.';
+$string['notification_unassignment_subject'] = 'Notifica di rimozione dell\'assegnazione alla certificazione';
 $string['notification_valid'] = 'Certificazione valida';
 $string['notification_valid_body'] = 'Gentile {$a->user_fullname},
 
@@ -188,12 +184,12 @@ la tua certificazione "{$a->certification_fullname}" è ora valida:
 
 * valida dal: {$a->period_fromdate}
 * scade il: {$a->period_untildate}
-* la ricertificazione si apre il: {$a->period_recertificationdate}
+* il rinnovo si apre il: {$a->period_recertificationdate}
 ';
 $string['notification_valid_description'] = 'Notifica inviata agli utenti quando la loro certificazione diventa valida.';
 $string['notification_valid_subject'] = 'Notifica di certificazione valida';
 $string['notificationdates'] = 'Notifiche';
-$string['notifications'] = 'Notifiche delle certificazioni';
+$string['notifications'] = 'Notifiche della certificazione';
 $string['notset'] = 'Non impostato';
 $string['period'] = 'Periodo di certificazione';
 $string['period_create'] = 'Aggiungi periodo';
@@ -210,15 +206,15 @@ $string['periodstatus_overdue'] = 'In ritardo';
 $string['periodstatus_pending'] = 'In attesa';
 $string['periodstatus_revoked'] = 'Revocato';
 $string['pluginname'] = 'Certificazioni';
-$string['pluginname_desc'] = 'Strumento per certificazioni e ricertificazioni';
+$string['pluginname_desc'] = 'Strumento per certificazioni e rinnovi';
 $string['privacy:metadata:field:archived'] = 'Flag di archiviazione';
-$string['privacy:metadata:field:assignmentid'] = 'Id dell\'assegnazione';
-$string['privacy:metadata:field:certificationid'] = 'Id della certificazione';
+$string['privacy:metadata:field:assignmentid'] = 'ID dell\'assegnazione';
+$string['privacy:metadata:field:certificationid'] = 'ID della certificazione';
 $string['privacy:metadata:field:datajson'] = 'Dati JSON';
-$string['privacy:metadata:field:programid'] = 'Id del programma';
+$string['privacy:metadata:field:programid'] = 'ID del programma';
 $string['privacy:metadata:field:quantity'] = 'Quantità';
 $string['privacy:metadata:field:rejectedby'] = 'Rifiutata da';
-$string['privacy:metadata:field:sourceid'] = 'Id della fonte';
+$string['privacy:metadata:field:sourceid'] = 'ID della fonte';
 $string['privacy:metadata:field:timecertified'] = 'Data di certificazione';
 $string['privacy:metadata:field:timecertifiedtemp'] = 'Data di fine della certificazione temporanea';
 $string['privacy:metadata:field:timefrom'] = 'Data di inizio della certificazione';
@@ -229,27 +225,27 @@ $string['privacy:metadata:field:timeuntil'] = 'Data di fine della certificazione
 $string['privacy:metadata:field:timewindowdue'] = 'Data limite della finestra';
 $string['privacy:metadata:field:timewindowend'] = 'Data di chiusura della finestra';
 $string['privacy:metadata:field:timewindowstart'] = 'Data di apertura della finestra';
-$string['privacy:metadata:field:userid'] = 'Id dell\'utente';
+$string['privacy:metadata:field:userid'] = 'ID dell\'utente';
 $string['privacy:metadata:table:tool_mucertify_assignment'] = 'Tabella delle assegnazioni degli utenti';
 $string['privacy:metadata:table:tool_mucertify_period'] = 'Tabella dei periodi di certificazione';
 $string['privacy:metadata:table:tool_mucertify_request'] = 'Tabella delle richieste di certificazione';
 $string['program1'] = 'Programma di certificazione';
-$string['program2'] = 'Programma di ricertificazione';
+$string['program2'] = 'Programma di rinnovo';
 $string['publicaccess'] = 'Pubblica';
 $string['publicaccess_help'] = 'Le certificazioni pubbliche sono visibili a tutti gli utenti.
 
 Lo stato di visibilità non influisce sulle certificazioni già assegnate.';
 $string['purchaseaccess'] = 'Acquista accesso';
-$string['recertification'] = 'Ricertificazione';
-$string['recertifications'] = 'Ricertificazioni';
-$string['recertify'] = 'Ricertifica automaticamente';
-$string['recertifybefore'] = 'Ricertifica prima della scadenza';
+$string['recertification'] = 'Rinnovo';
+$string['recertifications'] = 'Rinnovi';
+$string['recertify'] = 'Rinnova automaticamente';
+$string['recertifybefore'] = 'Rinnova prima della scadenza';
 $string['recertifyifexpired'] = 'Se scaduta';
-$string['resettype1'] = 'Reset del programma di certificazione';
-$string['resettype2'] = 'Reset del programma di ricertificazione';
+$string['resettype1'] = 'Reimpostazione del programma di certificazione';
+$string['resettype2'] = 'Reimpostazione del programma di rinnovo';
 $string['revokeddate'] = 'Data di revoca';
 $string['selectcategory'] = 'Seleziona categoria';
-$string['settings'] = 'Impostazioni della certificazione';
+$string['settings'] = 'Impostazioni delle certificazioni';
 $string['source'] = 'Fonte';
 $string['source_approval'] = 'Richieste con approvazione';
 $string['source_approval_allownew'] = 'Consenti approvazioni';
@@ -298,21 +294,21 @@ $string['source_manual_timeuntilcolumn'] = 'Colonna della scadenza';
 $string['source_manual_uploadusers'] = 'Carica assegnazioni';
 $string['source_manual_usercolumn'] = 'Colonna di identificazione dell\'utente';
 $string['source_manual_usermapping'] = 'Identifica gli utenti tramite';
-$string['source_selfassignment'] = 'Autoassegnazione';
-$string['source_selfassignment_allownew'] = 'Consenti l\'autoassegnazione';
-$string['source_selfassignment_allownew_desc'] = 'Consente di aggiungere nuove fonti _autoassegnazione_ alle certificazioni';
+$string['source_selfassignment'] = 'Assegnazione spontanea';
+$string['source_selfassignment_allownew'] = 'Consenti l\'assegnazione spontanea';
+$string['source_selfassignment_allownew_desc'] = 'Consente di aggiungere nuove fonti _assegnazione spontanea_ alle certificazioni';
 $string['source_selfassignment_allowsignup'] = 'Consenti nuove adesioni';
 $string['source_selfassignment_assign'] = 'Aderisci';
 $string['source_selfassignment_confirm'] = 'Conferma di voler essere assegnato alla certificazione.';
-$string['source_selfassignment_enable'] = 'Abilita l\'autoassegnazione';
+$string['source_selfassignment_enable'] = 'Abilita l\'assegnazione spontanea';
 $string['source_selfassignment_key'] = 'Chiave di accesso';
 $string['source_selfassignment_keyrequired'] = 'La chiave di accesso è obbligatoria';
 $string['source_selfassignment_maxusers'] = 'Numero massimo di utenti';
 $string['source_selfassignment_maxusers_status'] = 'Utenti {$a->count}/{$a->max}';
-$string['source_selfassignment_maxusersreached'] = 'È già stato raggiunto il numero massimo di utenti autoassegnati';
+$string['source_selfassignment_maxusersreached'] = 'È già stato raggiunto il numero massimo di utenti con assegnazione spontanea';
 $string['source_selfassignment_signupallowed'] = 'Le adesioni sono consentite';
 $string['source_selfassignment_signupnotallowed'] = 'Le adesioni non sono consentite';
-$string['stoprecertify'] = 'Ricertificazione interrotta';
+$string['stoprecertify'] = 'Rinnovo interrotto';
 $string['tabassignment'] = 'Impostazioni di assegnazione';
 $string['tabgeneral'] = 'Generale';
 $string['tabsettings'] = 'Impostazioni dei periodi';
@@ -324,8 +320,8 @@ $string['tasktriggercertificate'] = 'Avvia il prima possibile il cron di rilasci
 $string['untildate'] = 'Scadenza';
 $string['updateassignments'] = 'Modifica impostazioni di assegnazione';
 $string['updatecertificatetemplate'] = 'Modifica modello di certificato';
-$string['updaterecertification'] = 'Modifica ricertificazione';
-$string['updatesource'] = 'Modifica: {$a}';
+$string['updaterecertification'] = 'Modifica rinnovo';
+$string['updatesource'] = 'Modifica {$a}';
 $string['upload_csvfile'] = 'File CSV';
 $string['validfrom'] = 'Valida dal';
 $string['windowdueafter'] = 'Data limite dopo';
