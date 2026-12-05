@@ -19,10 +19,6 @@
 /**
  * Strings for component 'tool_mulib', language 'it'.
  *
- * NOTE: This Italian translation was produced automatically by an AI language
- * model and has not yet been reviewed by a human translator. Corrections are
- * welcome.
- *
  * @package    tool_mulib
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -79,8 +75,8 @@ $string['notification_view'] = 'Dettagli della notifica';
 $string['notifications'] = 'Notifiche';
 $string['notset'] = 'Non impostato';
 $string['pluginname'] = 'Libreria di strumenti aggiuntivi';
-$string['privacy:metadata:notificationid'] = 'Id della notifica';
-$string['privacy:metadata:timenotified'] = 'Data di invio della notifica all\'utente';
+$string['privacy:metadata:notificationid'] = 'ID della notifica';
+$string['privacy:metadata:timenotified'] = 'Data e ora della notifica all\'utente';
 $string['privacy:metadata:tool_mulib_notification_user:tableexplanation'] = 'Notifiche agli utenti tracciate';
 $string['privacy:metadata:userid'] = 'Utente';
 $string['purgedownloadedlang'] = 'Usa le traduzioni fornite con MuTMS';
