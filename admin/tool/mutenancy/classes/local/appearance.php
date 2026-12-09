@@ -255,13 +255,14 @@ final class appearance {
             'whitesmoke', 'yellow', 'yellowgreen',
         ];
 
-        if (preg_match('/^#([[:xdigit:]]{3}){1,2}$/', $value)) {
+        // Patterns are anchored, the value ends up in HTML attributes and SCSS.
+        if (preg_match('/^#([[:xdigit:]]{3}){1,2}$/D', $value)) {
             return true;
         } else if (in_array(strtolower($value), $colornames)) {
             return true;
-        } else if (preg_match('/rgb\(\d{0,3}%?, ?\d{0,3}%?, ?\d{0,3}%?\)/i', $value)) {
+        } else if (preg_match('/^rgb\(\d{1,3}%?, ?\d{1,3}%?, ?\d{1,3}%?\)$/iD', $value)) {
             return true;
-        } else if (preg_match('/hsl\(\d{0,3}, ?\d{0,3}%, ?\d{0,3}%\)/i', $value)) {
+        } else if (preg_match('/^hsl\(\d{1,3}, ?\d{1,3}%, ?\d{1,3}%\)$/iD', $value)) {
             return true;
         } else {
             return false;

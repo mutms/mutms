@@ -160,6 +160,10 @@ final class config {
             'name ASC',
             'name, value'
         );
+        // Brand colour goes into SCSS and HTML, values saved before validation was strict are ignored.
+        if ($plugin === 'theme_boost' && isset($result['brandcolor']) && !appearance::is_valid_color($result['brandcolor'])) {
+            unset($result['brandcolor']);
+        }
         $cache->set($key, $result);
 
         return $result;

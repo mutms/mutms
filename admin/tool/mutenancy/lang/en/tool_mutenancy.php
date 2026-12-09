@@ -213,6 +213,10 @@ $string['tenant_users_a'] = '{$a} users';
 $string['tenants'] = 'Tenants';
 $string['user_allocate'] = 'Allocate user';
 $string['user_allocate_info'] = 'When allocating user to a tenant their tenant manager assignments are removed
-and they will lose access to all other tenants.';
+and they will lose access to all other tenants.
+
+Nothing else is changed, only the tenant membership: role assignments, cohort memberships and course enrolments stay as they are.
+
+Tenants are separated only from each other, so a user moved to a tenant loses access to all other tenants and nowhere else, even where they have roles assigned.';
 $string['user_tenants'] = 'Associated with tenants';
 $string['user_tenants_a'] = 'Associated with {$a}';
