@@ -217,6 +217,10 @@ $string['tenant_users_a'] = 'Nutzer/innen ({$a})';
 $string['tenants'] = 'Mandanten';
 $string['user_allocate'] = 'Nutzer/in zuweisen';
 $string['user_allocate_info'] = 'Bei der Zuweisung einer Nutzer/in zu einem Mandanten werden ihre Zuweisungen als Mandantenmanager/in entfernt
-und sie verliert den Zugriff auf alle anderen Mandanten.';
+und sie verliert den Zugriff auf alle anderen Mandanten.
+
+Außer der Mandantenmitgliedschaft wird nichts geändert: Rollenzuweisungen, Mitgliedschaften in globalen Gruppen und Kurseinschreibungen bleiben unverändert.
+
+Mandanten sind nur voneinander getrennt, daher verliert eine in einen Mandanten verschobene Nutzer/in den Zugriff auf alle anderen Mandanten und sonst nirgends, auch wenn ihr dort Rollen zugewiesen sind.';
 $string['user_tenants'] = 'Verbunden mit Mandanten';
 $string['user_tenants_a'] = 'Verbunden mit {$a}';

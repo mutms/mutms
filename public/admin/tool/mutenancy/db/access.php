@@ -102,7 +102,7 @@ $capabilities = [
     // Change theme and tenant branding.
     'tool/mutenancy:configappearance' => [
         'captype' => 'write',
-        'riskbitmask' => RISK_SPAM,
+        'riskbitmask' => RISK_SPAM | RISK_XSS,
         'contextlevel' => CONTEXT_TENANT,
         'archetypes' => [
             'manager' => CAP_ALLOW,

@@ -213,6 +213,10 @@ $string['tenant_users_a'] = 'Utenti: {$a}';
 $string['tenants'] = 'Tenant';
 $string['user_allocate'] = 'Assegna utente';
 $string['user_allocate_info'] = 'Quando un utente viene assegnato a un tenant, le sue assegnazioni come manager del tenant vengono rimosse
-e l\'utente perde l\'accesso a tutti gli altri tenant.';
+e l\'utente perde l\'accesso a tutti gli altri tenant.
+
+Non viene modificato nient\'altro che l\'appartenenza al tenant: le assegnazioni di ruolo, l\'appartenenza alle coorti e le iscrizioni ai corsi restano invariate.
+
+I tenant sono separati solo tra loro, quindi un utente spostato in un tenant perde l\'accesso a tutti gli altri tenant e a nient\'altro, anche se vi ha ruoli assegnati.';
 $string['user_tenants'] = 'Associato ai tenant';
 $string['user_tenants_a'] = 'Associato a: {$a}';

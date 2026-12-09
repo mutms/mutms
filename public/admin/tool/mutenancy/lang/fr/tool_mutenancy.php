@@ -217,6 +217,10 @@ $string['tenant_users_a'] = 'Utilisateurs : {$a}';
 $string['tenants'] = 'Locataires';
 $string['user_allocate'] = 'Affecter l’utilisateur';
 $string['user_allocate_info'] = 'Lorsqu’un utilisateur est affecté à un locataire, ses attributions de gestionnaire du locataire sont retirées
-et il perd l’accès à tous les autres locataires.';
+et il perd l’accès à tous les autres locataires.
+
+Rien d’autre n’est modifié que l’appartenance au locataire : les attributions de rôles, l’appartenance aux cohortes et les inscriptions aux cours restent inchangées.
+
+Les locataires ne sont séparés qu’entre eux, un utilisateur déplacé dans un locataire perd donc l’accès à tous les autres locataires et nulle part ailleurs, même s’il y a des rôles attribués.';
 $string['user_tenants'] = 'Associé aux locataires';
 $string['user_tenants_a'] = 'Associé à : {$a}';
