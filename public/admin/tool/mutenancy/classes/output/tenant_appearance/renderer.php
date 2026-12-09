@@ -112,7 +112,9 @@ final class renderer extends \tool_mutenancy\output\tenant_renderer_base {
             $preset = get_config('theme_boost', 'preset');
             $isdefault = true;
         }
-        if (!$preset) {
+        if ($preset) {
+            $preset = s($preset);
+        } else {
             $preset = get_string('none');
         }
         if ($isdefault) {
@@ -161,8 +163,10 @@ final class renderer extends \tool_mutenancy\output\tenant_renderer_base {
             $color = get_config('theme_boost', 'brandcolor');
             $isdefault = true;
         }
-        if ($color) {
-            $color = "<span style='color: $color'>$color</span>";
+        if ($color && \tool_mutenancy\local\appearance::is_valid_color($color)) {
+            $color = \core\output\html_writer::span(s($color), '', ['style' => 'color: ' . $color]);
+        } else if ($color) {
+            $color = s($color);
         } else {
             $color = get_string('none');
         }
