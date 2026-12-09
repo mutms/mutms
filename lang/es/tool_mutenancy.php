@@ -217,6 +217,10 @@ $string['tenant_users_a'] = 'Usuarios: {$a}';
 $string['tenants'] = 'Inquilinos';
 $string['user_allocate'] = 'Asignar usuario';
 $string['user_allocate_info'] = 'Al asignar un usuario a un inquilino se quitan sus asignaciones como gestor de inquilinos
-y perderá el acceso a todos los demás inquilinos.';
+y perderá el acceso a todos los demás inquilinos.
+
+No se cambia nada más que la pertenencia al inquilino: las asignaciones de roles, la pertenencia a cohortes y las matriculaciones en cursos se mantienen.
+
+Los inquilinos solo están separados entre sí, por lo que un usuario movido a un inquilino pierde el acceso a todos los demás inquilinos y a nada más, aunque tenga roles asignados allí.';
 $string['user_tenants'] = 'Asociación con inquilinos';
 $string['user_tenants_a'] = 'Asociación: {$a}';

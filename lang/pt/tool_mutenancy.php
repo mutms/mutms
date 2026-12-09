@@ -217,6 +217,10 @@ $string['tenant_users_a'] = 'Utilizadores: {$a}';
 $string['tenants'] = 'Inquilinos';
 $string['user_allocate'] = 'Atribuir utilizador';
 $string['user_allocate_info'] = 'Ao atribuir um utilizador a um inquilino, as suas atribuições de gestor do inquilino são removidas
-e o utilizador perde o acesso a todos os outros inquilinos.';
+e o utilizador perde o acesso a todos os outros inquilinos.
+
+Nada mais é alterado além da pertença ao inquilino: as atribuições de papéis, a pertença a coortes e as inscrições em disciplinas mantêm-se.
+
+Os inquilinos estão separados apenas entre si, pelo que um utilizador movido para um inquilino perde o acesso a todos os outros inquilinos e a mais nada, mesmo que aí tenha papéis atribuídos.';
 $string['user_tenants'] = 'Associado a inquilinos';
 $string['user_tenants_a'] = 'Associado a: {$a}';

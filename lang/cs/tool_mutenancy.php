@@ -213,6 +213,10 @@ $string['tenant_users_a'] = 'Uživatelé: {$a}';
 $string['tenants'] = 'Klienti';
 $string['user_allocate'] = 'Přiřadit uživatele';
 $string['user_allocate_info'] = 'Při přiřazení uživatele ke klientovi přestane být správcem klienta
-a ztratí přístup ke všem ostatním klientům.';
+a ztratí přístup ke všem ostatním klientům.
+
+Nic jiného se nemění, pouze členství v klientovi: přiřazení rolí, členství v kohortách a zápisy do kurzů zůstávají beze změny.
+
+Klienti jsou odděleni pouze od sebe navzájem, takže uživatel přesunutý do klienta ztratí přístup ke všem ostatním klientům a nikde jinde, i když tam má přiřazené role.';
 $string['user_tenants'] = 'Přidružení ke klientům';
 $string['user_tenants_a'] = 'Přidružení: {$a}';

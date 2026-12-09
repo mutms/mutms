@@ -4,6 +4,16 @@ Plugin versioning is derived from Moodle releases, it does not comply with the s
 
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
+## [v5.2.6.02](https://github.com/mutms/moodle-tool_mutenancy/compare/v5.2.6.01...v5.2.6.02) - 2026-12-09
+
+### Changed
+
+- explanation of tenant separation when moving users
+
+### Security
+
+- low severity XSS via tenant brand colour, affects only sites that created new roles with _tool/mutenancy:configappearance_ capability and assigned them to untrusted users; for future use the capability is now marked with XSS risk (reported by Gabriel Schmidt)
+
 ## [v5.2.6.01](https://github.com/mutms/moodle-tool_mutenancy/compare/v5.2.5.01...v5.2.6.01) - 2026-12-04
 
 - Compatible with Moodle 5.2.6
