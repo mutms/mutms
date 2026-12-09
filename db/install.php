@@ -47,7 +47,7 @@ function xmldb_tool_mutenancy_install(): bool {
     }
 
     $table = new xmldb_table('user');
-    $field = new xmldb_field('tenantid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'moodlenetprofile');
+    $field = new xmldb_field('tenantid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'alternatename');
     if (!$dbman->field_exists($table, $field)) {
         $dbman->add_field($table, $field);
     }

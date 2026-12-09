@@ -10,6 +10,10 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 - explanation of tenant separation when moving users
 
+### Fixed
+
+- installation into existing Moodle sites failed because of the removed _moodlenetprofile_ user field (reported by Sam)
+
 ### Security
 
 - low severity XSS via tenant brand colour, affects only sites that created new roles with _tool/mutenancy:configappearance_ capability and assigned them to untrusted users; for future use the capability is now marked with XSS risk (reported by Gabriel Schmidt)
