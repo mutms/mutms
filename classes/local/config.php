@@ -162,9 +162,10 @@ final class config {
         );
         // Brand colour goes into SCSS and HTML, values saved before validation was strict are ignored,
         // empty value is a valid override.
-        if ($plugin === 'theme_boost' && isset($result['brandcolor']) && $result['brandcolor'] !== ''
-            && !appearance::is_valid_color($result['brandcolor'])) {
-            unset($result['brandcolor']);
+        if ($plugin === 'theme_boost' && isset($result['brandcolor']) && $result['brandcolor'] !== '') {
+            if (!appearance::is_valid_color($result['brandcolor'])) {
+                unset($result['brandcolor']);
+            }
         }
         $cache->set($key, $result);
 
