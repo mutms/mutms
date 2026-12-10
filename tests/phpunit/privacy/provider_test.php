@@ -24,7 +24,9 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\writer;
 use stdClass;
+use tool_muprog\local\allocation;
 use tool_muprog\local\certificate;
+use tool_muprog\local\content\attendance;
 use tool_muprog\privacy\provider;
 
 /**
@@ -165,6 +167,67 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         // Verify we have nothing in program 2 for user1.
         $writer = writer::with_context($program2context);
         $this->assertEmpty($writer->get_data([$strallocation, $this->program2->fullname]));
+    }
+
+    /**
+     * Test that attendance and evidence of other users is not exported.
+     */
+    public function test_export_user_data_attendance_evidence(): void {
+        $this->set_instance_vars();
+        $program1context = \context::instance_by_id($this->program1->contextid);
+
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        $item1 = $programgenerator->create_program_item(
+            ['programid' => $this->program1->id, 'type' => 'attendance', 'fullname' => 'Session 1']
+        );
+        $item2 = $programgenerator->create_program_item(
+            ['programid' => $this->program1->id, 'type' => 'attendance', 'fullname' => 'Session 2']
+        );
+        $this->assertInstanceOf(\tool_muprog\local\content\attendance::class, $item1);
+
+        $this->setAdminUser();
+        attendance::take_attendance((object)[
+            'itemid' => $item1->get_id(),
+            'userid' => $this->user1->id,
+            'status' => attendance::STATUS_COMPLETED,
+        ]);
+        attendance::take_attendance((object)[
+            'itemid' => $item1->get_id(),
+            'userid' => $this->user3->id,
+            'status' => attendance::STATUS_NOSHOW,
+        ]);
+        foreach ([$this->user1, $this->user3] as $user) {
+            $allocation = \core\di::get(\moodle_database::class)->get_record(
+                'tool_muprog_allocation',
+                ['programid' => $this->program1->id, 'userid' => $user->id],
+                '*',
+                MUST_EXIST
+            );
+            allocation::update_item_evidence((object)[
+                'allocationid' => $allocation->id,
+                'itemid' => $item2->get_id(),
+                'evidencetimecompleted' => time(),
+                'evidencedetails' => 'Evidence ' . $user->id,
+                'itemrecalculate' => 0,
+            ]);
+        }
+        $this->setUser(null);
+
+        $contextlist = provider::get_contexts_for_userid($this->user1->id);
+        provider::export_user_data(new approved_contextlist($this->user1, 'tool_muprog', $contextlist->get_contextids()));
+
+        $strallocation = get_string('programallocations', 'tool_muprog');
+        $writer = writer::with_context($program1context);
+        $allocation = $writer->get_data([$strallocation, $this->program1->fullname])->allocation;
+
+        $this->assertCount(1, $allocation->attendances);
+        $this->assertSame((string)$item1->get_id(), (string)$allocation->attendances[0]->itemid);
+        $statuses = attendance::get_statuses();
+        $this->assertSame($statuses[attendance::STATUS_COMPLETED], $allocation->attendances[0]->status);
+
+        $this->assertCount(1, $allocation->evidences);
+        $this->assertStringContainsString('Evidence ' . $this->user1->id, $allocation->evidences[0]->evidencejson);
     }
 
     /**

@@ -45,10 +45,16 @@ final class upload {
                 continue;
             }
 
+            $contextid = ($data->usecategory ? $rawprogram->contextid : $data->contextid);
+            if (!self::is_tenant_compatible($contextid, $rawprogram->contents ?? null)) {
+                // Courses and credit frameworks from other tenants cannot be used.
+                continue;
+            }
+
             $record = (object)[
                 'fullname' => $rawprogram->fullname,
                 'idnumber' => $rawprogram->idnumber,
-                'contextid' => ($data->usecategory ? $rawprogram->contextid : $data->contextid),
+                'contextid' => $contextid,
                 'description' => $rawprogram->description ?? '',
                 'descriptionformat' => $rawprogram->descriptionformat ?? FORMAT_HTML,
                 'archived' => 0,
@@ -169,6 +175,41 @@ final class upload {
                 }
             }
         }
+    }
+
+    /**
+     * Check program content references do not belong to other tenants.
+     *
+     * @param int $contextid program context id
+     * @param stdClass|null $item content item including all children
+     * @return bool
+     */
+    protected static function is_tenant_compatible(int $contextid, ?stdClass $item): bool {
+        global $DB;
+
+        if (!$item || !mulib::is_mutenancy_active()) {
+            return true;
+        }
+        $tenantid = \context::instance_by_id($contextid)->tenantid;
+        if (!$tenantid) {
+            return true;
+        }
+
+        if ($item->itemtype === 'course') {
+            $context = \context_course::instance($item->courseid, IGNORE_MISSING);
+            return !$context || !$context->tenantid || $context->tenantid == $tenantid;
+        } else if ($item->itemtype === 'credits') {
+            $frameworkcontextid = $DB->get_field('tool_mutrain_framework', 'contextid', ['id' => $item->creditframeworkid]);
+            $context = $frameworkcontextid ? \context::instance_by_id($frameworkcontextid, IGNORE_MISSING) : null;
+            return !$context || !$context->tenantid || $context->tenantid == $tenantid;
+        } else if ($item->itemtype === 'set' && !empty($item->items)) {
+            foreach ($item->items as $child) {
+                if (!self::is_tenant_compatible($contextid, (object)$child)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -579,12 +620,14 @@ final class upload {
                     if ($item->itemtype === 'course') {
                         unset($item->items);
                         $courses = $DB->get_records('course', ['shortname' => $item->reference], '', 'id');
-                        if (count($courses) == 1) {
-                            $course = reset($courses);
-                            $item->courseid = $course->id;
-                        } else {
+                        if (count($courses) != 1) {
                             return get_string('error');
                         }
+                        $course = reset($courses);
+                        if (!has_capability('tool/muprog:addcourse', \context_course::instance($course->id))) {
+                            return get_string('error');
+                        }
+                        $item->courseid = $course->id;
                         return null;
                     } else if ($item->itemtype === 'attendance') {
                         // Reference is a general name and is required.
@@ -596,18 +639,23 @@ final class upload {
                     } else if ($item->itemtype === 'credits' && mulib::is_mutrain_available()) {
                         unset($item->items);
                         $frameworks = $DB->get_records('tool_mutrain_framework', ['idnumber' => $item->reference]);
-                        if (count($frameworks) === 1) {
-                            $framework = reset($frameworks);
-                            $item->creditframeworkid = $framework->id;
-                        } else if (count($frameworks) === 0) {
+                        if (count($frameworks) === 0) {
                             $frameworks = $DB->get_records('tool_mutrain_framework', ['name' => $item->reference]);
-                            if (count($frameworks) === 1) {
-                                $framework = reset($frameworks);
-                                $item->creditframeworkid = $framework->id;
-                            } else {
+                        }
+                        if (count($frameworks) !== 1) {
+                            return get_string('error');
+                        }
+                        $framework = reset($frameworks);
+                        if ($framework->archived) {
+                            return get_string('error');
+                        }
+                        if (!$framework->publicaccess) {
+                            $frameworkcontext = \context::instance_by_id($framework->contextid, IGNORE_MISSING);
+                            if (!$frameworkcontext || !has_capability('tool/mutrain:viewframeworks', $frameworkcontext)) {
                                 return get_string('error');
                             }
                         }
+                        $item->creditframeworkid = $framework->id;
                         return null;
                     } else if ($item->itemtype === 'set') {
                         if (empty($item->items)) {
