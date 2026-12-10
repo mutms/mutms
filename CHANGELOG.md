@@ -4,6 +4,13 @@ Plugin versioning is derived from Moodle releases, it does not comply with the s
 
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
+## [v4.5.17.02](https://github.com/mutms/moodle-tool_mucertify/compare/v4.5.17.01...v4.5.17.02) - 2026-12-10
+
+### Security
+
+- medium severity XSS in certification approval notifications
+- low severity tenant isolation issue in certification cohort assignment
+
 ## [v4.5.17.01](https://github.com/mutms/moodle-tool_mucertify/compare/v4.5.16.01...v4.5.17.01) - 2026-12-04
 
 - No changes
