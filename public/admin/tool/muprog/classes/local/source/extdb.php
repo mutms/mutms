@@ -222,11 +222,16 @@ final class extdb extends base {
                 // Missing user identifier.
                 continue;
             }
+            if ($uident === 'userid' && !preg_match('/^[1-9][0-9]{0,17}$/D', trim($row[$uident]))) {
+                // Invalid ids would fail the query.
+                continue;
+            }
             $select = $identifiers[$uident] . " = :uident AND deleted = 0";
-            $params = ['uident' => $row[$uident]];
+            $params = ['uident' => $uident === 'userid' ? trim($row[$uident]) : $row[$uident]];
             if ($tenantid) {
                 // Ignore or archive users from other tenants.
-                $select .= ' AND tenantid IS NULL OR tenantid = :tenantid';
+                $select .= ' AND (tenantid IS NULL OR tenantid = :tenantid)';
+                $params['tenantid'] = $tenantid;
             }
             $users = $DB->get_records_select('user', $select, $params, 'id ASC', 'id, confirmed');
             if (!$users) {

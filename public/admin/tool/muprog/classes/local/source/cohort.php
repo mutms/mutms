@@ -211,6 +211,14 @@ final class cohort extends base {
             $userselect = "AND cm.userid = :userid";
             $params['userid'] = $userid;
         }
+        $tenantjoin = '';
+        $tenantselect = '';
+        if (\tool_mulib\local\mulib::is_mutenancy_active()) {
+            // System cohorts may contain users from other tenants, ignore them.
+            $tenantjoin = "JOIN {context} pctx ON pctx.id = p.contextid
+                           JOIN {user} u ON u.id = cm.userid";
+            $tenantselect = "AND (pctx.tenantid IS NULL OR u.tenantid IS NULL OR u.tenantid = pctx.tenantid)";
+        }
         $now = time();
         $params['now1'] = $now;
         $params['now2'] = $now;
@@ -219,12 +227,13 @@ final class cohort extends base {
                   JOIN {tool_muprog_src_cohort} psc ON psc.cohortid = cm.cohortid
                   JOIN {tool_muprog_source} s ON s.id = psc.sourceid AND s.type = 'cohort'
                   JOIN {tool_muprog_program} p ON p.id = s.programid
+                  $tenantjoin
              LEFT JOIN {tool_muprog_allocation} pa ON pa.programid = p.id AND pa.userid = cm.userid
                  WHERE (pa.id IS NULL OR (pa.archived = 1 AND pa.sourceid = s.id))
                        AND p.archived = 0
                        AND (p.timeallocationstart IS NULL OR p.timeallocationstart <= :now1)
                        AND (p.timeallocationend IS NULL OR p.timeallocationend > :now2)
-                       $programselect $userselect
+                       $programselect $userselect $tenantselect
               ORDER BY p.id ASC, s.id ASC";
         $rs = $DB->get_recordset_sql($sql, $params);
         $lastprogram = null;

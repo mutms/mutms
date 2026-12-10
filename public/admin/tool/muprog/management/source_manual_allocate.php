@@ -68,7 +68,21 @@ if ($data = $form->get_data()) {
     $userids = [];
     $allocationids = [];
     if ($data->cohortid) {
-        $userids = $DB->get_fieldset_select('cohort_members', 'userid', "cohortid = ?", [$data->cohortid]);
+        $sql = "SELECT cm.userid
+                  FROM {cohort_members} cm
+                  JOIN {user} u ON u.id = cm.userid AND u.deleted = 0
+                 WHERE cm.cohortid = :cohortid";
+        $params = ['cohortid' => $data->cohortid];
+        $tenantid = null;
+        if (\tool_mulib\local\mulib::is_mutenancy_active()) {
+            $tenantid = $context->tenantid;
+        }
+        if ($tenantid) {
+            // System cohorts may contain users from other tenants, ignore them.
+            $sql .= " AND (u.tenantid IS NULL OR u.tenantid = :tenantid)";
+            $params['tenantid'] = $tenantid;
+        }
+        $userids = $DB->get_fieldset_sql($sql, $params);
     }
     if ($data->users) {
         $userids = array_merge($userids, $data->users);

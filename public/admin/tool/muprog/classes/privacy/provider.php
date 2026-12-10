@@ -234,7 +234,7 @@ class provider implements
             $sql = "SELECT pta.itemid, pta.status, pta.timeeffective
                       FROM {tool_muprog_attendance} pta
                       JOIN {tool_muprog_item} pri ON pta.itemid = pri.id AND pri.type = 'attendance'
-                      JOIN {tool_muprog_allocation} pa ON pa.programid = pri.programid
+                      JOIN {tool_muprog_allocation} pa ON pa.programid = pri.programid AND pa.userid = pta.userid
                      WHERE pa.id = :allocationid
                   ORDER BY pta.timeeffective ASC";
             $params = ['allocationid' => $allocation->id];
@@ -255,7 +255,7 @@ class provider implements
             $sql = "SELECT pe.itemid, pe.evidencejson, pe.timecompleted, pe.timecreated, pe.createdby
                       FROM {tool_muprog_evidence} pe
                       JOIN {tool_muprog_item} pri ON pe.itemid = pri.id
-                      JOIN {tool_muprog_allocation} pa ON pa.programid = pri.programid
+                      JOIN {tool_muprog_allocation} pa ON pa.programid = pri.programid AND pa.userid = pe.userid
                      WHERE pa.id = :allocationid
                   ORDER BY pe.timecreated ASC";
             $params = ['allocationid' => $allocation->id];

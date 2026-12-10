@@ -339,4 +339,83 @@ final class upload_test extends \advanced_testcase {
 
         $this->assertEquals($rawprograms, $result);
     }
+
+    public function test_validate_references_course_access(): void {
+        global $DB;
+
+        $category1 = $this->getDataGenerator()->create_category(['idnumber' => 'CAT1']);
+        $catcontext1 = \context_coursecat::instance($category1->id);
+        $course1 = $this->getDataGenerator()->create_course(['shortname' => 'C1']);
+        $course2 = $this->getDataGenerator()->create_course(['shortname' => 'C2']);
+
+        $user = $this->getDataGenerator()->create_user();
+        $managerroleid = $this->getDataGenerator()->create_role();
+        assign_capability('tool/muprog:upload', CAP_ALLOW, $managerroleid, $catcontext1->id);
+        role_assign($managerroleid, $user->id, $catcontext1->id);
+        $this->getDataGenerator()->enrol_user($user->id, $course1->id, 'editingteacher');
+        $this->setUser($user);
+
+        $contents = function (string $shortname): \stdClass {
+            return (object)[
+                'itemtype' => 'set',
+                'items' => [(object)['itemtype' => 'course', 'reference' => $shortname]],
+            ];
+        };
+        $rawprograms = [
+            (object)['idnumber' => 'UP1', 'fullname' => 'Upload 1', 'category' => 'CAT1',
+                'contents' => $contents('C1')],
+            (object)['idnumber' => 'UP2', 'fullname' => 'Upload 2', 'category' => 'CAT1',
+                'contents' => $contents('C2')],
+        ];
+
+        \tool_muprog\local\upload::validate_references($rawprograms);
+        $this->assertSame([], $rawprograms[0]->errors);
+        $this->assertSame((int)$course1->id, (int)$rawprograms[0]->contents->items[0]->courseid);
+        $this->assertArrayHasKey('contents', $rawprograms[1]->errors);
+
+        \tool_muprog\local\upload::process((object)['usecategory' => 1, 'encoding' => 'UTF-8'], $rawprograms);
+        $this->assertTrue($DB->record_exists('tool_muprog_program', ['idnumber' => 'UP1']));
+        $this->assertFalse($DB->record_exists('tool_muprog_program', ['idnumber' => 'UP2']));
+    }
+
+    public function test_process_tenant(): void {
+        global $DB;
+        if (!mulib::is_mutenancy_available()) {
+            $this->markTestSkipped('tenant support not available');
+        }
+        $this->setAdminUser();
+
+        /** @var \tool_mutenancy_generator $tenantgenerator */
+        $tenantgenerator = $this->getDataGenerator()->get_plugin_generator('tool_mutenancy');
+        \tool_mutenancy\local\tenancy::activate();
+
+        $tenant1 = $tenantgenerator->create_tenant();
+        $tenantcontext1 = \context_coursecat::instance($tenant1->categoryid);
+        $tenant2 = $tenantgenerator->create_tenant();
+        $course0 = $this->getDataGenerator()->create_course(['shortname' => 'C0']);
+        $course1 = $this->getDataGenerator()->create_course(['shortname' => 'C1', 'category' => $tenant1->categoryid]);
+        $course2 = $this->getDataGenerator()->create_course(['shortname' => 'C2', 'category' => $tenant2->categoryid]);
+
+        $contents = function (string $shortname): \stdClass {
+            return (object)[
+                'itemtype' => 'set',
+                'items' => [(object)['itemtype' => 'course', 'reference' => $shortname]],
+            ];
+        };
+        $rawprograms = [
+            (object)['idnumber' => 'UP0', 'fullname' => 'Upload 0', 'contents' => $contents('C0')],
+            (object)['idnumber' => 'UP1', 'fullname' => 'Upload 1', 'contents' => $contents('C1')],
+            (object)['idnumber' => 'UP2', 'fullname' => 'Upload 2', 'contents' => $contents('C2')],
+        ];
+        \tool_muprog\local\upload::validate_references($rawprograms);
+        $this->assertSame([], $rawprograms[0]->errors);
+        $this->assertSame([], $rawprograms[1]->errors);
+        $this->assertSame([], $rawprograms[2]->errors);
+
+        $data = (object)['usecategory' => 0, 'contextid' => $tenantcontext1->id, 'encoding' => 'UTF-8'];
+        \tool_muprog\local\upload::process($data, $rawprograms);
+        $this->assertTrue($DB->record_exists('tool_muprog_program', ['idnumber' => 'UP0']));
+        $this->assertTrue($DB->record_exists('tool_muprog_program', ['idnumber' => 'UP1']));
+        $this->assertFalse($DB->record_exists('tool_muprog_program', ['idnumber' => 'UP2']));
+    }
 }
