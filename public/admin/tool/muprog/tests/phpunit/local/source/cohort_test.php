@@ -300,6 +300,49 @@ final class cohort_test extends \advanced_testcase {
      * @covers \tool_muprog\local\event_observer::cohort_member_added()
      * @covers \tool_muprog\local\event_observer::cohort_member_removed()
      */
+    public function test_allocations_tenant(): void {
+        global $DB;
+        if (!\tool_mulib\local\mulib::is_mutenancy_available()) {
+            $this->markTestSkipped('tenant support not available');
+        }
+
+        /** @var \tool_mutenancy_generator $tenantgenerator */
+        $tenantgenerator = $this->getDataGenerator()->get_plugin_generator('tool_mutenancy');
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        \tool_mutenancy\local\tenancy::activate();
+        $tenant1 = $tenantgenerator->create_tenant();
+        $tenantcontext1 = \context_coursecat::instance($tenant1->categoryid);
+        $tenant2 = $tenantgenerator->create_tenant();
+
+        $user0 = $this->getDataGenerator()->create_user(['tenantid' => null]);
+        $user1 = $this->getDataGenerator()->create_user(['tenantid' => $tenant1->id]);
+        $user2 = $this->getDataGenerator()->create_user(['tenantid' => $tenant2->id]);
+
+        $cohort1 = $this->getDataGenerator()->create_cohort();
+        \cohort_add_member($cohort1->id, $user0->id);
+        \cohort_add_member($cohort1->id, $user1->id);
+        \cohort_add_member($cohort1->id, $user2->id);
+
+        $program0 = $generator->create_program(['sources' => ['cohort' => []]]);
+        $program1 = $generator->create_program(['contextid' => $tenantcontext1->id, 'sources' => ['cohort' => []]]);
+        foreach ([$program0, $program1] as $program) {
+            $source = $DB->get_record('tool_muprog_source', ['programid' => $program->id, 'type' => 'cohort'], '*', MUST_EXIST);
+            $DB->insert_record('tool_muprog_src_cohort', (object)['sourceid' => $source->id, 'cohortid' => $cohort1->id]);
+        }
+
+        \tool_muprog\local\source\cohort::fix_allocations(null, null);
+
+        $userids = $DB->get_fieldset_select('tool_muprog_allocation', 'userid', 'programid = ?', [$program0->id]);
+        sort($userids);
+        $this->assertSame([$user0->id, $user1->id, $user2->id], $userids);
+
+        $userids = $DB->get_fieldset_select('tool_muprog_allocation', 'userid', 'programid = ?', [$program1->id]);
+        sort($userids);
+        $this->assertSame([$user0->id, $user1->id], $userids);
+    }
+
     public function test_cohort_observers(): void {
         global $DB;
 

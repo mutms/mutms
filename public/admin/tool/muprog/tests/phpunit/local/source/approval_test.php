@@ -250,6 +250,40 @@ final class approval_test extends \advanced_testcase {
         $this->assertFalse(\tool_muprog\local\source\approval::can_user_request($program1, $source1a, $user1->id));
     }
 
+    public function test_notifications_markdown(): void {
+        global $DB;
+
+        /** @var \tool_muprog_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $generator->create_program(['sources' => ['approval' => []], 'publicaccess' => 1]);
+        $source1a = $DB->get_record('tool_muprog_source', ['programid' => $program1->id, 'type' => 'approval'], '*', MUST_EXIST);
+
+        $user1 = $this->getDataGenerator()->create_user(['firstname' => '[Evil](javascript:alert(1))']);
+        $manager = $this->getDataGenerator()->create_user();
+        $managerroleid = $DB->get_field('role', 'id', ['shortname' => 'manager'], MUST_EXIST);
+        role_assign($managerroleid, $manager->id, \context_system::instance()->id);
+
+        $sink = $this->redirectMessages();
+        $this->setUser($user1);
+        $request = \tool_muprog\local\source\approval::request($program1->id, $source1a->id);
+        $messages = $sink->get_messages_by_component_and_type('tool_muprog', 'approval_request_notification');
+        $this->assertCount(1, $messages);
+        $message = reset($messages);
+        $this->assertStringContainsString('Evil', $message->fullmessagehtml);
+        $this->assertStringNotContainsString('javascript:', $message->fullmessagehtml);
+        $sink->clear();
+
+        $this->setUser($manager);
+        \tool_muprog\local\source\approval::reject_request($request->id, '[Reason](javascript:alert(1))');
+        $messages = $sink->get_messages_by_component_and_type('tool_muprog', 'approval_reject_notification');
+        $this->assertCount(1, $messages);
+        $message = reset($messages);
+        $this->assertStringContainsString('Reason', $message->fullmessagehtml);
+        $this->assertStringNotContainsString('javascript:', $message->fullmessagehtml);
+        $sink->close();
+    }
+
     public function test_delete_request(): void {
         global $DB;
 
