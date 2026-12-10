@@ -159,15 +159,24 @@ final class cohort extends base {
         $now = time();
         $params['now1'] = $now;
         $params['now2'] = $now;
+        $tenantjoin = '';
+        $tenantselect = '';
+        if (\tool_mulib\local\mulib::is_mutenancy_active()) {
+            // System cohorts may contain users from other tenants, ignore them.
+            $tenantjoin = "JOIN {context} cctx ON cctx.id = c.contextid
+                           JOIN {user} u ON u.id = cm.userid";
+            $tenantselect = "AND (cctx.tenantid IS NULL OR u.tenantid IS NULL OR u.tenantid = cctx.tenantid)";
+        }
         $sql = "SELECT DISTINCT c.id, cm.userid, s.id AS sourceid, ca.id AS assignmentid
                   FROM {cohort_members} cm
                   JOIN {tool_mucertify_src_cohort} psc ON psc.cohortid = cm.cohortid
                   JOIN {tool_mucertify_source} s ON s.id = psc.sourceid
                   JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
+                  $tenantjoin
              LEFT JOIN {tool_mucertify_assignment} ca ON ca.certificationid = c.id AND ca.userid = cm.userid
                  WHERE (ca.id IS NULL OR (ca.archived = 1 AND ca.sourceid = s.id))
                        AND c.archived = 0
-                       $certificationselect $userselect
+                       $certificationselect $userselect $tenantselect
               ORDER BY c.id ASC, s.id ASC";
         $rs = $DB->get_recordset_sql($sql, $params);
 
