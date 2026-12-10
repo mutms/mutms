@@ -167,6 +167,56 @@ final class cohort_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['userid' => $user3->id, 'certificationid' => $certification2->id]));
     }
 
+    public function test_fix_assignments_tenant(): void {
+        global $DB;
+        if (!\tool_mulib\local\mulib::is_mutenancy_available()) {
+            $this->markTestSkipped('tenant support not available');
+        }
+
+        /** @var \tool_mutenancy_generator $tenantgenerator */
+        $tenantgenerator = $this->getDataGenerator()->get_plugin_generator('tool_mutenancy');
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        \tool_mutenancy\local\tenancy::activate();
+        $tenant1 = $tenantgenerator->create_tenant();
+        $tenantcontext1 = \context_coursecat::instance($tenant1->categoryid);
+        $tenant2 = $tenantgenerator->create_tenant();
+
+        $user0 = $this->getDataGenerator()->create_user(['tenantid' => null]);
+        $user1 = $this->getDataGenerator()->create_user(['tenantid' => $tenant1->id]);
+        $user2 = $this->getDataGenerator()->create_user(['tenantid' => $tenant2->id]);
+
+        $cohort1 = $this->getDataGenerator()->create_cohort();
+        cohort_add_member($cohort1->id, $user0->id);
+        cohort_add_member($cohort1->id, $user1->id);
+        cohort_add_member($cohort1->id, $user2->id);
+
+        $program0 = $programgenerator->create_program();
+        $certification0 = $generator->create_certification([
+            'sources' => ['cohort' => ['cohortids' => [$cohort1->id]]],
+            'programid1' => $program0->id,
+        ]);
+        $program1 = $programgenerator->create_program(['contextid' => $tenantcontext1->id]);
+        $certification1 = $generator->create_certification([
+            'contextid' => $tenantcontext1->id,
+            'sources' => ['cohort' => ['cohortids' => [$cohort1->id]]],
+            'programid1' => $program1->id,
+        ]);
+
+        cohort::fix_assignments(null, null);
+
+        $userids = $DB->get_fieldset_select('tool_mucertify_assignment', 'userid', 'certificationid = ?', [$certification0->id]);
+        sort($userids);
+        $this->assertSame([$user0->id, $user1->id, $user2->id], $userids);
+
+        $userids = $DB->get_fieldset_select('tool_mucertify_assignment', 'userid', 'certificationid = ?', [$certification1->id]);
+        sort($userids);
+        $this->assertSame([$user0->id, $user1->id], $userids);
+    }
+
     public function test_is_assignment_update_possible(): void {
         global $DB;
 
