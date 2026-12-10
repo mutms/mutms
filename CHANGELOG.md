@@ -4,6 +4,22 @@ Plugin versioning is derived from Moodle releases, it does not comply with the s
 
 The format of this change log follows the advice given at [Keep a CHANGELOG](https://keepachangelog.com).
 
+## [v4.5.17.02](https://github.com/mutms/moodle-tool_muprog/compare/v4.5.17.01...v4.5.17.02) - 2026-12-10
+
+### Security
+
+- low severity missing capability checks in program content management
+- low severity missing access checks in program upload
+- low severity privacy export of program data contained information about other users
+- medium severity XSS in program approval notifications
+- low severity XSS in program import confirmations
+- low severity information disclosure in user program page
+- low severity tenant isolation issue in program cohort allocation
+
+### Fixed
+
+- external database allocation failed in tenant programs and when the query returned an invalid user id
+
 ## [v4.5.17.01](https://github.com/mutms/moodle-tool_muprog/compare/v4.5.16.01...v4.5.17.01) - 2026-12-04
 
 ### Fixed

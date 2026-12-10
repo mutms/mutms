@@ -64,6 +64,9 @@ $user = $DB->get_record('user', ['id' => $userid, 'deleted' => 0], '*', MUST_EXI
 if (isguestuser($user)) {
     redirect(new core\url('/'));
 }
+if ($userid != $USER->id) {
+    require_capability('tool/muprog:viewuserprograms', $usercontext);
+}
 
 $program = $DB->get_record('tool_muprog_program', ['id' => $id]);
 if (!$program || $program->archived) {
@@ -106,7 +109,6 @@ if (!$allocation || $allocation->archived) {
 $source = $DB->get_record('tool_muprog_source', ['id' => $allocation->sourceid], '*', MUST_EXIST);
 
 if ($userid != $USER->id) {
-    require_capability('tool/muprog:viewuserprograms', $usercontext);
     $title = get_string('programs', 'tool_muprog');
 } else {
     $title = get_string('myprograms', 'tool_muprog');

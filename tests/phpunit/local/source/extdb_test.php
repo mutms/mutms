@@ -560,6 +560,86 @@ final class extdb_test extends \advanced_testcase {
     /**
      * Test date overrides for allocation.
      */
+    public function test_sync_invalid_userid(): void {
+        global $DB;
+        $this->preventResetByRollback();
+
+        /** @var \tool_mulib_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mulib');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $user1 = $this->getDataGenerator()->create_user();
+        // Invalid ids are ignored, they must not break allocation of other users.
+        $server = $generator->create_extdb_server([]);
+        $query = $generator->create_extdb_query([
+            'serverid' => $server->id,
+            'component' => 'tool_muprog',
+            'type' => 'allocation',
+            'sqlquery' => "SELECT 'abc' AS userid
+                           UNION ALL SELECT '99999999999999999999'
+                           UNION ALL SELECT '3000000000'
+                           UNION ALL SELECT ' {$user1->id} '",
+        ]);
+        $program = $programgenerator->create_program();
+        $source = \tool_muprog\local\source\base::update_source((object)[
+            'enable' => 1,
+            'programid' => $program->id,
+            'type' => 'extdb',
+            'auxint1' => $query->id,
+            'auxint2' => 0,
+        ]);
+
+        $this->assertTrue(extdb::sync($source));
+        $this->assertSame([(int)$user1->id], array_map('intval', $DB->get_fieldset('tool_muprog_allocation', 'userid', ['sourceid' => $source->id])));
+    }
+
+    public function test_sync_tenant(): void {
+        global $CFG, $DB;
+        $this->preventResetByRollback();
+
+        if (!\tool_mulib\local\mulib::is_mutenancy_available()) {
+            $this->markTestSkipped('tenant support not available');
+        }
+        \tool_mutenancy\local\tenancy::activate();
+
+        /** @var \tool_mulib_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mulib');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        /** @var \tool_mutenancy_generator $tenantgenerator */
+        $tenantgenerator = $this->getDataGenerator()->get_plugin_generator('tool_mutenancy');
+
+        $tenant1 = $tenantgenerator->create_tenant();
+        $tenant2 = $tenantgenerator->create_tenant();
+        $catcontext = \core\context\coursecat::instance($tenant1->categoryid);
+        $user0 = $this->getDataGenerator()->create_user();
+        $user1 = $this->getDataGenerator()->create_user(['tenantid' => $tenant1->id]);
+        $user2 = $this->getDataGenerator()->create_user(['tenantid' => $tenant2->id]);
+
+        $server = $generator->create_extdb_server([]);
+        $query = $generator->create_extdb_query([
+            'serverid' => $server->id,
+            'component' => 'tool_muprog',
+            'type' => 'allocation',
+            'sqlquery' => "SELECT id AS userid FROM {$CFG->prefix}user WHERE id IN ({$user0->id},{$user1->id},{$user2->id})",
+        ]);
+        $program = $programgenerator->create_program(['contextid' => $catcontext->id]);
+        $source = \tool_muprog\local\source\base::update_source((object)[
+            'enable' => 1,
+            'programid' => $program->id,
+            'type' => 'extdb',
+            'auxint1' => $query->id,
+            'auxint2' => 0,
+        ]);
+
+        // Users of other tenants are ignored.
+        $this->assertTrue(extdb::sync($source));
+        $userids = array_map('intval', $DB->get_fieldset('tool_muprog_allocation', 'userid', ['sourceid' => $source->id]));
+        sort($userids);
+        $this->assertSame([(int)$user0->id, (int)$user1->id], $userids);
+    }
+
     public function test_sync_dates(): void {
         global $CFG, $DB;
         $this->preventResetByRollback();
