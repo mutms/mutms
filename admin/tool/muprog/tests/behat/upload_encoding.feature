@@ -27,6 +27,7 @@ Feature: Program encoding upload tests
       | capability                     | permission | role     | contextlevel | reference |
       | tool/muprog:view            | Allow      | pmanager | System       |           |
       | tool/muprog:upload          | Allow      | pmanager | System       |           |
+      | tool/muprog:addcourse       | Allow      | pmanager | System       |           |
     And the following "role assigns" exist:
       | user      | role          | contextlevel | reference |
       | manager1  | pmanager      | System       |           |
