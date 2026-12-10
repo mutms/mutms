@@ -261,7 +261,7 @@ final class approval extends base {
             $message->subject = $subject;
             $message->fullmessage = $body;
             $message->fullmessageformat = FORMAT_MARKDOWN;
-            $message->fullmessagehtml = markdown_to_html($body);
+            $message->fullmessagehtml = clean_text(markdown_to_html($body));
             $message->smallmessage = $subject;
             $message->contexturlname = $a->program_fullname;
             $message->contexturl = $a->requests_url;
@@ -368,7 +368,7 @@ final class approval extends base {
         $message->subject = $subject;
         $message->fullmessage = $body;
         $message->fullmessageformat = FORMAT_MARKDOWN;
-        $message->fullmessagehtml = markdown_to_html($body);
+        $message->fullmessagehtml = clean_text(markdown_to_html($body));
         $message->smallmessage = $subject;
         $message->contexturlname = $a->program_fullname;
         $message->contexturl = $a->program_url;
