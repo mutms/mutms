@@ -14,31 +14,24 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-/**
- * Unit tests for code element.
- *
- * @package    certificateelement_program
- * @category   test
- * @copyright  2018 Daniel Neis Araujo <daniel@moodle.com>
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
-
 namespace certificateelement_program;
 
 use advanced_testcase;
 use tool_certificate_generator;
 use core_text;
 use stdClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for code element.
  *
  * @package    certificateelement_program
- * @group      tool_certificate
- * @covers     \certificateelement_program\element
  * @copyright  2018 Daniel Neis Araujo <daniel@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(element::class)]
 final class element_test extends advanced_testcase {
     /**
      * Test set up.
