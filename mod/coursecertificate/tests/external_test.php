@@ -27,18 +27,18 @@ namespace mod_coursecertificate;
 
 use advanced_testcase;
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the webservices.
  *
- * @runTestsInSeparateProcesses
- *
  * @package     mod_coursecertificate
  * @category    test
- * @covers      \mod_coursecertificate\external
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses]
+#[CoversClass(external::class)]
 final class external_test extends advanced_testcase {
     /**
      * Set up
@@ -113,8 +113,7 @@ final class external_test extends advanced_testcase {
      * Test update automaticsend as teacher (no capabilities).
      */
     public function test_update_automaticsend_without_capabilities(): void {
-        global $DB, $CFG;
-        require_once($CFG->libdir . '/externallib.php');
+        global $DB;
 
         // Create course and user enrolled as 'teacher'.
         $course = $this->getDataGenerator()->create_course();

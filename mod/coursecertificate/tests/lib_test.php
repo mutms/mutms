@@ -17,6 +17,7 @@
 namespace mod_coursecertificate;
 
 use core\notification;
+use PHPUnit\Framework\Attributes\CoversFunction;
 
 /**
  * Unit test for the lib functions.
@@ -26,6 +27,8 @@ use core\notification;
  * @copyright   2022 Ruslan Kabalin
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversFunction('coursecertificate_delete_instance')]
+#[CoversFunction('mod_coursecertificate_before_http_headers')]
 final class lib_test extends \advanced_testcase {
     /**
      * Set up
@@ -37,22 +40,23 @@ final class lib_test extends \advanced_testcase {
 
     /**
      * Test deleting coursecertificate instance.
-     *
-     * @covers ::coursecertificate_delete_instance
      */
     public function test_delete_instance(): void {
+        global $CFG;
         $course = $this->getDataGenerator()->create_course();
         $certinstance = $this->getDataGenerator()->create_module('coursecertificate', ['course' => $course->id]);
         $cm = get_coursemodule_from_instance('coursecertificate', $certinstance->id);
 
         // Must not throw.
-        course_delete_module($cm->id);
+        if ($CFG->branch >= 502) {
+            \core_courseformat\formatactions::cm($course->id)->delete($cm->id);
+        } else {
+            course_delete_module($cm->id);
+        }
     }
 
     /**
      * Test for callback before_http_headers
-     *
-     * @covers ::mod_coursecertificate_before_http_headers()
      */
     public function test_mod_coursecertificate_before_http_headers(): void {
         global $PAGE;

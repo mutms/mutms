@@ -14,29 +14,21 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-/**
- * Unit tests for privacy provider.
- *
- * @package     mod_coursecertificate
- * @category    test
- * @copyright   2020 Mikel Martín <mikel@moodle.com>
- * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
-
 namespace mod_coursecertificate;
 
 use core_privacy\tests\provider_testcase;
 use mod_coursecertificate\privacy\provider;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Privacy provider tests class.
  *
  * @package     mod_coursecertificate
  * @category    test
- * @covers      \mod_coursecertificate\privacy\provider
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversClass(provider::class)]
 final class privacy_provider_test extends provider_testcase {
     /**
      * Test for provider::get_reason().
