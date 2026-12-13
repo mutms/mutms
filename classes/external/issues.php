@@ -218,8 +218,6 @@ class issues extends external_api {
      * @return external_multiple_structure
      */
     public static function potential_users_selector_returns(): external_multiple_structure {
-        global $CFG;
-        require_once($CFG->dirroot . '/user/externallib.php');
         return new external_multiple_structure(new external_single_structure([
             'id' => new external_value(
                 \core_user::get_property_type('id'),

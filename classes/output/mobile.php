@@ -94,7 +94,7 @@ class mobile {
             'templates' => [
                 [
                     'id' => 'main',
-                    'html' => $OUTPUT->render_from_template('tool_certificate/mobile_my_certificates_page', $data),
+                    'html' => $OUTPUT->render_from_template('tool_certificate/mobileapp/mobile_my_certificates_page', $data),
                 ],
             ],
             'javascript' => '',

@@ -20,6 +20,8 @@ namespace tool_certificate\output;
 
 use core\clock;
 use tool_certificate\my_certificates_table;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests for Certificate manager
@@ -28,8 +30,9 @@ use tool_certificate\my_certificates_table;
  * @category   test
  * @copyright  2025 Tasio Bertomeu Gomez <tasio.bertomeu@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \tool_certificate\output\mobile
  */
+#[Group('tool_certificate')]
+#[CoversClass(mobile::class)]
 final class mobile_test extends \advanced_testcase {
     /** @var clock $clock */
     private readonly clock $clock;
