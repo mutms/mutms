@@ -20,16 +20,17 @@ use advanced_testcase;
 use context_course;
 use context_system;
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for permission class.
  *
  * @package     mod_coursecertificate
  * @category    test
- * @covers      \mod_coursecertificate\permission
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversClass(permission::class)]
 final class permission_test extends advanced_testcase {
     /**
      * Set up

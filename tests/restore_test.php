@@ -14,15 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-/**
- * Unit tests for restore.
- *
- * @package     mod_coursecertificate
- * @category    test
- * @copyright   2020 Mikel Martín <mikel@moodle.com>
- * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
-
 namespace mod_coursecertificate;
 
 use backup;
@@ -34,6 +25,7 @@ use restore_dbops;
 use tool_certificate\certificate;
 use tool_certificate_generator;
 use stdClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -45,13 +37,13 @@ require_once($CFG->libdir . "/phpunit/classes/restore_date_testcase.php");
  *
  * @package     mod_coursecertificate
  * @category    test
- * @covers      \backup_coursecertificate_activity_task
- * @covers      \backup_coursecertificate_activity_structure_step
- * @covers      \restore_coursecertificate_activity_task
- * @covers      \restore_coursecertificate_activity_structure_step
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversClass(\backup_coursecertificate_activity_task::class)]
+#[CoversClass(\backup_coursecertificate_activity_structure_step::class)]
+#[CoversClass(\restore_coursecertificate_activity_task::class)]
+#[CoversClass(\restore_coursecertificate_activity_structure_step::class)]
 final class restore_test extends restore_date_testcase {
     /**
      * Set up

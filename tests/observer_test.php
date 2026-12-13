@@ -18,16 +18,17 @@ namespace mod_coursecertificate;
 
 use advanced_testcase;
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for observer class.
  *
  * @package     mod_coursecertificate
  * @category    test
- * @covers      \mod_coursecertificate_observer
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversClass(\mod_coursecertificate_observer::class)]
 final class observer_test extends advanced_testcase {
     /**
      * Set up

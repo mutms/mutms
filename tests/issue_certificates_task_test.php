@@ -20,16 +20,17 @@ use advanced_testcase;
 use mod_coursecertificate\task\issue_certificates_task;
 use tool_certificate\certificate;
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit test for the task.
  *
  * @package     mod_coursecertificate
  * @category    test
- * @covers      \mod_coursecertificate\task\issue_certificates_task
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversClass(task\issue_certificates_task::class)]
 final class issue_certificates_task_test extends advanced_testcase {
     /**
      * Set up
