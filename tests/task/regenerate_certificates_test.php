@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace tool_certificate\task;
 
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  *  Test for regenerate certificates Ad-hoc task
@@ -28,6 +30,8 @@ use tool_certificate_generator;
  * @author    2025 Tasio Bertomeu Gomez <tasio.bertomeu@moodle.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(regenerate_certificates::class)]
 final class regenerate_certificates_test extends \advanced_testcase {
     /** @var tool_certificate_generator */
     protected $certgenerator;
@@ -42,7 +46,6 @@ final class regenerate_certificates_test extends \advanced_testcase {
 
     /**
      * Test execute() method for bulk certificate regeneration.
-     * @covers \tool_certificate\task\regenerate_certificates::execute
      */
     public function test_execute(): void {
         global $DB;
