@@ -14,15 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-/**
- * File containing tests for functions in lib.php
- *
- * @package     tool_certificate
- * @category    test
- * @copyright   2019 Marina Glancy
- * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
-
 namespace tool_certificate;
 
 use advanced_testcase;
@@ -31,6 +22,8 @@ use context_coursecat;
 use tool_certificate\persistent\element;
 use tool_certificate\persistent\page;
 use tool_certificate\persistent\template;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests for functions in lib.php
@@ -39,6 +32,9 @@ use tool_certificate\persistent\template;
  * @copyright  2019 Marina Glancy
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversFunction('tool_certificate_can_course_category_delete')]
+#[CoversFunction('tool_certificate_can_course_category_delete_move')]
 final class lib_test extends advanced_testcase {
     /**
      * Test set up.
@@ -58,8 +54,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test tool_certificate_can_course_category_delete.
-     *
-     * @covers ::tool_certificate_can_course_category_delete
      */
     public function test_can_course_category_delete(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -99,8 +93,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test tool_certificate_can_course_category_delete_move.
-     *
-     * @covers ::tool_certificate_can_course_category_delete_move
      */
     public function test_can_course_category_delete_move(): void {
         $user = $this->getDataGenerator()->create_user();
@@ -144,9 +136,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test move/remove template on category deletion.
-     *
-     * @covers ::tool_certificate_can_course_category_delete
-     * @covers ::tool_certificate_can_course_category_delete_move
      */
     public function test_delete_category_with_certificates(): void {
         $roleid = create_role('Dummy role', 'dummyrole', 'dummy role description');
@@ -231,9 +220,6 @@ final class lib_test extends advanced_testcase {
 
     /**
      * Test category deletion for the purpose of callback behaviour with no certificates.
-     *
-     * @covers ::tool_certificate_can_course_category_delete
-     * @covers ::tool_certificate_can_course_category_delete_move
      */
     public function test_delete_category_with_no_certificates(): void {
         $user = $this->getDataGenerator()->create_user();

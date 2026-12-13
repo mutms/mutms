@@ -19,16 +19,19 @@ namespace tool_certificate;
 use advanced_testcase;
 use tool_certificate_generator;
 use tool_tenant_generator;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for the certificate class.
  *
- * @covers     \tool_certificate\certificate
  * @package    tool_certificate
- * @group      tool_certificate
  * @copyright  2018 Daniel Neis Araujo <daniel@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(certificate::class)]
 final class certificate_test extends advanced_testcase {
     /**
      * Test set up.
@@ -565,8 +568,8 @@ final class certificate_test extends advanced_testcase {
      * @param string|null $absolutedatestr
      * @param int|null $duration
      * @param string|null $expirydatestr
-     * @dataProvider calculate_expirydate_provider
      */
+    #[DataProvider('calculate_expirydate_provider')]
     public function test_calculate_expirydate(
         int $datetype,
         ?string $absolutedatestr,

@@ -21,6 +21,8 @@ namespace tool_certificate\reportbuilder\datasource;
 use core_course_category;
 use core_reportbuilder_generator;
 use core_reportbuilder_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use tool_certificate\reportbuilder\datasource\issues as issuesource;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,12 +33,13 @@ require_once("{$CFG->dirroot}/reportbuilder/tests/helpers.php");
 /**
  * Certificate template datasource tests.
  *
- * @covers     \tool_certificate\reportbuilder\datasource\issues
  * @package    tool_certificate
  * @copyright  2022 Moodle Pty Ltd <support@moodle.com>
  * @author     2022 Carlos Castillo <carlos.castillo@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(issuesource::class)]
 final class issues_test extends core_reportbuilder_testcase {
     /** @var core_reportbuilder_generator */
     protected $rbgenerator;

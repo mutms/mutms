@@ -18,15 +18,18 @@ namespace tool_certificate;
 
 use advanced_testcase;
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests for functions in observer.php
  *
  * @package     tool_certificate
- * @covers      \tool_certificate\element_helper
  * @copyright   2023 Marina Glancy
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(element_helper::class)]
 final class element_helper_test extends advanced_testcase {
     /**
      * Get certificate generator
