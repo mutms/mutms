@@ -20,6 +20,8 @@ use advanced_testcase;
 use tool_certificate_generator;
 use context_system;
 use context_course;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for functions in lib.php
@@ -28,6 +30,8 @@ use context_course;
  * @copyright   2020 Mikel Martín <mikel@moodle.com>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(\tool_certificate\permission::class)]
 final class permission_test extends advanced_testcase {
     /**
      * @var \stdClass
@@ -102,7 +106,6 @@ final class permission_test extends advanced_testcase {
 
     /**
      * Test for get_visible_templates as admin user.
-     * @covers \tool_certificate\permission::get_visible_categories_contexts
      */
     public function test_get_visible_templates_as_admin(): void {
         $this->setAdminUser();
@@ -114,7 +117,6 @@ final class permission_test extends advanced_testcase {
 
     /**
      * Test for get_visible_templates as teacher user.
-     * @covers \tool_certificate\permission::get_visible_categories_contexts
      */
     public function test_get_visible_templates_as_teacher(): void {
         // Creater user with role 'editingteacher'.

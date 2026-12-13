@@ -19,19 +19,21 @@ namespace tool_certificate;
 use advanced_testcase;
 use tool_certificate_generator;
 use core_external\external_api;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for the webservices.
  *
- * @runTestsInSeparateProcesses
- *
  * @package    tool_certificate
- * @group      tool_certificate
  * @category   test
- * @covers     \tool_certificate\external\issues
  * @copyright  2018 Mark Nelson <markn@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[RunTestsInSeparateProcesses]
+#[Group('tool_certificate')]
+#[CoversClass(external\issues::class)]
 final class external_test extends advanced_testcase {
     /** @var tool_certificate_generator */
     protected $certgenerator;
@@ -150,8 +152,7 @@ final class external_test extends advanced_testcase {
      * Test regenerate_issue_file
      */
     public function test_regenerate_issue_file(): void {
-        global $DB, $CFG;
-        require_once($CFG->libdir . '/externallib.php');
+        global $DB;
 
         $this->setAdminUser();
 

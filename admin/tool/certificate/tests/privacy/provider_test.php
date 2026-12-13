@@ -22,24 +22,25 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace tool_certificate;
+namespace tool_certificate\privacy;
 
 use tool_certificate_generator;
-use tool_certificate\privacy\provider;
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\writer;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Privacy provider tests class.
  *
  * @package    tool_certificate
- * @group      tool_certificate
- * @covers     \tool_certificate\privacy\provider
  * @copyright  2018 Mark Nelson <markn@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-final class privacy_provider_test extends \core_privacy\tests\provider_testcase {
+#[Group('tool_certificate')]
+#[CoversClass(provider::class)]
+final class provider_test extends \core_privacy\tests\provider_testcase {
     /** @var tool_certificate_generator */
     protected $certgenerator;
 
