@@ -318,6 +318,10 @@ final class framework_test extends \advanced_testcase {
         $tenant2 = $tenantgenerator->create_tenant();
         $tenant3 = $tenantgenerator->create_tenant();
 
+        /** @var \tool_murelation_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_murelation');
+        $framework4 = $generator->create_framework(['uimode' => framework::UIMODE_SUPERVISORS, 'alltenants' => 0, 'tenantids' => [$tenant1->id]]);
+
         $framework3 = framework::update((object)[
             'id' => $framework3->id,
             'alltenants' => 0,
@@ -337,6 +341,8 @@ final class framework_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists('tool_murelation_tenant_allow', ['frameworkid' => $framework3->id, 'tenantid' => $tenant1->id]));
         $this->assertTrue($DB->record_exists('tool_murelation_tenant_allow', ['frameworkid' => $framework3->id, 'tenantid' => $tenant2->id]));
         $this->assertTrue($DB->record_exists('tool_murelation_tenant_allow', ['frameworkid' => $framework3->id, 'tenantid' => $tenant3->id]));
+        // Other frameworks are not affected.
+        $this->assertTrue($DB->record_exists('tool_murelation_tenant_allow', ['frameworkid' => $framework4->id, 'tenantid' => $tenant1->id]));
     }
 
     /**
