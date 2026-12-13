@@ -19,16 +19,18 @@ namespace certificateelement_userpicture;
 use advanced_testcase;
 use tool_certificate_generator;
 use core_text;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for userpicture element.
  *
  * @package    certificateelement_userpicture
- * @group      tool_certificate
- * @covers     \certificateelement_userpicture\element
  * @copyright  2018 Daniel Neis Araujo <daniel@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(element::class)]
 final class element_test extends advanced_testcase {
     /**
      * Test set up.

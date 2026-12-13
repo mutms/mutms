@@ -17,15 +17,19 @@
 namespace tool_certificate;
 
 use tool_certificate_generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Tests for functions in /classes/my_certificates_table.php
  *
  * @package    tool_certificate
- * @covers     \tool_certificate\my_certificates_table
  * @copyright  2022 Frederik Pytlick
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(my_certificates_table::class)]
 final class my_certificates_table_test extends \advanced_testcase {
     /**
      * Test set up.
@@ -50,8 +54,6 @@ final class my_certificates_table_test extends \advanced_testcase {
     /**
      * Test LinkedIn column
      *
-     * @dataProvider col_linkedin_provider
-     *
      * @param object $issue
      * @param array $params
      * @param ?int $organizationid
@@ -59,6 +61,7 @@ final class my_certificates_table_test extends \advanced_testcase {
      * @return void
      * @throws \moodle_exception
      */
+    #[DataProvider('col_linkedin_provider')]
     public function test_col_linkedin($issue, $params, $organizationid, $showshareonlinkedin): void {
         if ($organizationid) {
             set_config('linkedinorganizationid', $organizationid, 'tool_certificate');

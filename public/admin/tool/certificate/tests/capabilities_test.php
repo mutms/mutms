@@ -22,16 +22,18 @@ use tool_certificate_generator;
 use tool_tenant_generator;
 use context_coursecat;
 use context_system;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for functions that deals with capabilities.
  *
  * @package    tool_certificate
- * @group      tool_certificate
- * @covers     \tool_certificate\permission
  * @copyright  2018 Daniel Neis Araujo <daniel@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(permission::class)]
 final class capabilities_test extends advanced_testcase {
     /** @var tool_certificate_generator */
     protected $certgenerator;

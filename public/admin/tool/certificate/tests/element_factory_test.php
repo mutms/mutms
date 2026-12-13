@@ -19,16 +19,18 @@ namespace tool_certificate;
 use advanced_testcase;
 use tool_certificate_generator;
 use moodle_exception;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Unit tests for functions that deals with capabilities.
  *
  * @package    tool_certificate
- * @group      tool_certificate
- * @covers     \tool_certificate\element
  * @copyright  2018 Daniel Neis Araujo <daniel@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[Group('tool_certificate')]
+#[CoversClass(element::class)]
 final class element_factory_test extends advanced_testcase {
     /**
      * Test set up.
