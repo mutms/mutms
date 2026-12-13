@@ -286,7 +286,7 @@ final class framework {
                 ]);
             }
             foreach ($current as $tenantid => $unused) {
-                $DB->delete_records('tool_murelation_tenant_allow', ['tenantid' => $tenantid]);
+                $DB->delete_records('tool_murelation_tenant_allow', ['frameworkid' => $framework->id, 'tenantid' => $tenantid]);
             }
         }
 
