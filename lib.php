@@ -57,7 +57,13 @@ function tool_mupwned_check_password_policy($password, $user = null): ?string {
     }
 
     if (!$user) {
-        // This should not be a normal log in, must likely a change or reset of password.
+        // This is not a log in, for example an enrolment key.
+        return get_string('enduser_compromisedpassword', 'tool_mupwned');
+    }
+
+    if (empty($user->id) || empty($user->auth)) {
+        // Not a real account, for example the temporary user during self-registration;
+        // older Moodle versions used the id of an existing user here, usually the main admin.
         return get_string('enduser_compromisedpassword', 'tool_mupwned');
     }
 

@@ -187,4 +187,62 @@ final class lib_test extends \advanced_testcase {
         $newtoken = $DB->get_record('external_tokens', ['id' => $token->id], '*', MUST_EXIST);
         $this->assertEquals(\tool_mupwned\local\blocker::TOKEN_EXPIRATION, $newtoken->validuntil);
     }
+
+    /**
+     * Test temporary user objects are never blocked.
+     *
+     * @covers ::tool_mupwned_check_password_policy
+     */
+    public function test_tool_mupwned_check_password_policy_temporary_user(): void {
+        global $DB, $CFG;
+
+        set_config('passwordpolicy', 1);
+        set_config('minpasswordlength', 4);
+        set_config('minpassworddigits', 0);
+        set_config('minpasswordlower', 0);
+        set_config('minpasswordupper', 0);
+        set_config('minpasswordnonalphanum', 0);
+        set_config('maxconsecutiveidentchars', 0);
+        set_config('enabled', 1, 'tool_mupwned');
+        set_config('resetpassword', 1, 'tool_mupwned');
+        set_config('expiretokens', 1, 'tool_mupwned');
+
+        $admin = get_admin();
+        $DB->insert_record('sessions', (object)[
+            'state' => 0,
+            'sid' => 'abc',
+            'sessdata' => null,
+            'userid' => 0,
+            'timecreated' => time(),
+            'timemodified' => time(),
+            'firstip' => '10.0.0.1',
+            'lastip' => '10.0.0.1',
+        ]);
+        $sink = $this->redirectEvents();
+
+        // Temporary user from signup_validate_data() in current Moodle versions.
+        $tempuser = (object)[
+            'id' => 0,
+            'username' => 'newuser',
+            'firstname' => 'New',
+            'lastname' => 'User',
+            'email' => 'newuser@example.com',
+        ];
+        $errmsg = '';
+        $this->assertFalse(check_password_policy('123456', $errmsg, $tempuser));
+        $this->assertSame('<div>This password was compromised during a data breach.</div>', $errmsg);
+
+        // Temporary user from older Moodle versions with the id of an existing user, usually the main admin.
+        $tempuser->id = (int)$CFG->siteguest + 1;
+        $tempuser->username = $admin->username;
+        $this->assertSame((int)$admin->id, $tempuser->id);
+        $errmsg = '';
+        $this->assertFalse(check_password_policy('123456', $errmsg, $tempuser));
+        $this->assertSame('<div>This password was compromised during a data breach.</div>', $errmsg);
+
+        $this->assertCount(0, $sink->get_events());
+        $sink->close();
+        $this->assertSame($admin->password, $DB->get_field('user', 'password', ['id' => $admin->id]));
+        $this->assertTrue($DB->record_exists('sessions', ['sid' => 'abc']));
+    }
 }
