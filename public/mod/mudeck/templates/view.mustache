@@ -1,0 +1,128 @@
+{{!
+    This file is part of MuTMS suite of plugins for Moodle™ LMS.
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_mudeck/view
+
+    Welcome page of a presentation - what it is and how to start it.
+
+    Context variables required for this template:
+    * hasslides - true when there is something to present
+    * presenturl - URL that starts the presentation; null without slides
+    * canpresent - true when the current user may present; without it the start button is shown disabled
+    * printurl - URL of the printable handout, slides without notes; null without slides or without permission to present
+    * posterjson - JSON encoded first slide for the poster: markdown, theme, themecss; null without slides
+    * editurl - URL that opens the only part in the editor; null unless there is one part and the user may edit
+    * addurl - URL that opens the editor for a new part; null unless there are no parts and the user may edit
+    * overviewurl - URL of the overview, where one of several parts is chosen; null unless there are several parts and the user may edit
+    * importurl - URL of the import page, for slides written elsewhere; null unless the user may edit
+
+    Example context (json):
+    {
+        "hasslides": true,
+        "presenturl": "#",
+        "canpresent": true,
+        "printurl": "#",
+        "posterjson": "null",
+        "editurl": "#",
+        "addurl": null,
+        "overviewurl": null,
+        "importurl": "#"
+    }
+}}
+<div class="mudeck-welcome">
+    {{^hasslides}}
+        <div class="alert alert-info" role="status">{{#str}}nopartcontent, mod_mudeck{{/str}}</div>
+    {{/hasslides}}
+
+    {{#hasslides}}
+        {{! The first slide is the poster; the button under it starts the show. }}
+        <div class="card shadow-sm mudeck-poster">
+            <div class="card-img-top mudeck-poster-image">
+                {{#react}}
+{
+    "component": "@moodle/lms/mod_mudeck/welcome",
+    "props": {{{posterjson}}},
+    "id": "mudeck-poster",
+    "class": "mudeck-poster-mount"
+}
+                {{/react}}
+            </div>
+            <div class="card-body d-flex justify-content-center position-relative">
+                {{#presenturl}}
+                    {{#canpresent}}
+                        <a href="{{presenturl}}" class="btn btn-primary btn-lg mudeck-welcome-present">
+                            {{#str}}present, mod_mudeck{{/str}}
+                        </a>
+                    {{/canpresent}}
+                    {{^canpresent}}
+                        <a class="btn btn-primary btn-lg disabled mudeck-welcome-present" role="button" aria-disabled="true" tabindex="-1">
+                            {{#str}}present, mod_mudeck{{/str}}
+                        </a>
+                    {{/canpresent}}
+                {{/presenturl}}
+                {{! Tools at the right edge of the same row. }}
+                <div class="position-absolute top-50 end-0 translate-middle-y me-3 d-flex gap-1">
+                    {{#editurl}}
+                        <a href="{{editurl}}" class="btn btn-outline-secondary btn-sm" title="{{#str}}part_edit, mod_mudeck{{/str}}">
+                            {{#pix}}t/edit, core{{/pix}}
+                            <span class="visually-hidden">{{#str}}part_edit, mod_mudeck{{/str}}</span>
+                        </a>
+                    {{/editurl}}
+                    {{#overviewurl}}
+                        <a href="{{overviewurl}}" class="btn btn-outline-secondary btn-sm" title="{{#str}}tab_overview, mod_mudeck{{/str}}">
+                            {{#pix}}i/section, core{{/pix}}
+                            <span class="visually-hidden">{{#str}}tab_overview, mod_mudeck{{/str}}</span>
+                        </a>
+                    {{/overviewurl}}
+                    {{#printurl}}
+                        <a href="{{printurl}}" class="btn btn-outline-secondary btn-sm" title="{{#str}}print_slides_help, mod_mudeck{{/str}}">
+                            {{#pix}}t/print, core{{/pix}}
+                            <span class="visually-hidden">{{#str}}print_slides, mod_mudeck{{/str}}</span>
+                        </a>
+                    {{/printurl}}
+                </div>
+            </div>
+        </div>
+    {{/hasslides}}
+
+    {{^hasslides}}
+        <div class="mudeck-welcome-actions">
+            {{#addurl}}
+                <a href="{{addurl}}" class="btn btn-primary btn-lg">
+                    {{#str}}part_add, mod_mudeck{{/str}}
+                </a>
+            {{/addurl}}
+            {{! Parts exist but none has a slide yet. }}
+            {{#editurl}}
+                <a href="{{editurl}}" class="btn btn-primary btn-lg">
+                    {{#str}}part_edit, mod_mudeck{{/str}}
+                </a>
+            {{/editurl}}
+            {{#overviewurl}}
+                <a href="{{overviewurl}}" class="btn btn-primary btn-lg">
+                    {{#str}}tab_overview, mod_mudeck{{/str}}
+                </a>
+            {{/overviewurl}}
+            {{#importurl}}
+                {{! A deck written in another editor arrives whole, which is the quicker start. }}
+                <a href="{{importurl}}" class="btn btn-secondary btn-lg">
+                    {{#str}}import, mod_mudeck{{/str}}
+                </a>
+            {{/importurl}}
+        </div>
+    {{/hasslides}}
+</div>
