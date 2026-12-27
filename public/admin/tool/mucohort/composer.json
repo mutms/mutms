@@ -1,0 +1,17 @@
+{
+  "name": "mutms/moodle-tool_mucohort",
+  "type": "moodle-tool",
+  "description": "Advanced cohort management plugin for Moodle LMS",
+  "homepage": "https://github.com/mutms/moodle-tool_mucohort",
+  "license": "GPL-3.0-or-later",
+  "require": {
+    "moodle/composer-installer": "*",
+    "moodle/moodle": "5.3.*",
+    "mutms/moodle-tool_mulib": "*",
+    "mutms/moodle-tool_mureport": "*"
+  },
+  "support": {
+    "issues": "https://github.com/mutms/moodle-tool_mucohort/issues",
+    "source": "https://github.com/mutms/moodle-tool_mucohort"
+  }
+}
