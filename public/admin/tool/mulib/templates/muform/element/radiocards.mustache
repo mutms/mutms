@@ -1,0 +1,68 @@
+{{!
+    This file is part of MuTMS suite of plugins for Moodle™ LMS.
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tool_mulib/muform/element/radiocards
+
+    Radio buttons rendered as cards with title and optional description.
+
+    Inspired by Bootstrap 6 field group cards, own Bootstrap 5 compatible implementation.
+
+    Context variables required for this template:
+    * see tool_mulib/muform/element/wrapper
+    * attr_required - true if value is validated as required
+    * nolabelfor - always true
+    * value - current value
+    * singlecolumn - true when cards must not be shown in columns in wide forms
+    * maxtwocolumns - true when cards are shown in two columns at most
+    * maxfourcolumns - true when cards are shown in four columns in wide elements
+    * maxcolumns - maximum number of columns, 1 to 4
+    * mincolumnwidth - minimum column width in rem for more columns in narrow elements, null for the default
+    * has_icons - cards have icons, the check box or radio is in the top right corner
+    * groups - list of option groups with label (may be empty) and options (key, label, description, has_description, is_checked, id,
+      iconhtml - decorative icon, is_iconimage - the icon is an image, not a font icon)
+
+    Example context (json):
+    {
+        "name": "radiocards", "id": "id_radiocards", "errorid": "id_error_radiocards",
+        "label": "Label", "nolabelfor": true, "is_required": false, "attr_required": false,
+        "helpbuttonhtml": "", "is_frozen": false, "is_hidden": false, "is_disabled": false,
+        "has_errors": false, "errors": [], "requiredhint": "Required", "invalidhint": "Error",
+        "has_icons": false, "singlecolumn": false, "maxtwocolumns": false, "maxfourcolumns": false, "maxcolumns": 3, "mincolumnwidth": null, "value": "a", "groups": [{"label": "", "options": [
+            {"key": "a", "label": "Option A", "description": "Explanation of A", "has_description": true, "iconhtml": "", "is_iconimage": false, "is_checked": true, "id": "id_radiocards_0"},
+            {"key": "b", "label": "Option B", "description": "", "has_description": false, "iconhtml": "", "is_iconimage": false, "is_checked": false, "id": "id_radiocards_1"}
+        ]}]
+    }
+}}
+{{< tool_mulib/muform/element/wrapper }}
+    {{$control}}
+        <div class="muform-cards-container w-100">
+        <div role="radiogroup" id="{{id}}" aria-labelledby="{{id}}_label" aria-describedby="{{errorid}}"{{#has_errors}} aria-invalid="true"{{/has_errors}} class="w-100 muform-cards{{#singlecolumn}} muform-cards-single{{/singlecolumn}}{{#maxtwocolumns}} muform-cards-max2{{/maxtwocolumns}}{{#maxfourcolumns}} muform-cards-max4{{/maxfourcolumns}}{{#mincolumnwidth}} muform-cards-fit{{/mincolumnwidth}}"{{#mincolumnwidth}} style="--muform-cards-min-width: {{mincolumnwidth}}rem; --muform-cards-columns: {{maxcolumns}}"{{/mincolumnwidth}}>
+            {{#groups}}
+            {{#label}}<div class="w-100 fw-bold mt-2 muform-cards-group">{{label}}</div>{{/label}}
+            {{#options}}
+            <div class="form-check muform-card{{#has_icons}} muform-card-iconic{{/has_icons}}">
+                {{#has_icons}}<span class="muform-card-icon{{#is_iconimage}} muform-card-icon-image{{/is_iconimage}}" aria-hidden="true">{{{iconhtml}}}</span>{{/has_icons}}
+                <input type="radio" class="form-check-input{{#has_errors}} is-invalid{{/has_errors}}" id="{{id}}" name="{{name}}" value="{{key}}"{{#has_description}} aria-describedby="{{id}}_description"{{/has_description}}{{#is_checked}} checked{{/is_checked}}{{#is_frozen}} disabled{{/is_frozen}}{{#attr_required}} required{{/attr_required}}{{#is_required}} aria-required="true"{{/is_required}}{{#has_errors}} aria-invalid="true"{{/has_errors}}{{#is_disabled}} disabled{{/is_disabled}}>
+                <label class="form-check-label" for="{{id}}">{{label}}</label>
+                {{#has_description}}<div class="form-text mt-0" id="{{id}}_description">{{description}}</div>{{/has_description}}
+            </div>
+            {{/options}}
+            {{/groups}}
+        </div>
+        </div>
+    {{/control}}
+{{/ tool_mulib/muform/element/wrapper }}

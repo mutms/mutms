@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="admin/tool/mulib/db" VERSION="20261121" COMMENT="XMLDB file for tool_mulib"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="tool_mulib_notification" COMMENT="Notification settings for components - the main purpose is to track if everything in component was notified as expected">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="Plugin"/>
+        <FIELD NAME="notificationtype" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Type of notification - references PHP class in component local/notification namespace"/>
+        <FIELD NAME="instanceid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Notification instance id of given type, 0 if instances not used"/>
+        <FIELD NAME="supervisorframeworkid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="tool_murelation_framework id for notification of supervisors, used with suffix _supervisor in notificationtype field"/>
+        <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Notification is enabled if record present and enabled value is 1"/>
+        <FIELD NAME="custom" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 if notification has custom text, otherwise lang pack is used, record is deleted only if instanceid is deleted"/>
+        <FIELD NAME="customjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Custom email subject, fullmessage and smallmessage settings"/>
+        <FIELD NAME="auxjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Other settings and data - interpreted by type class"/>
+        <FIELD NAME="auxint1" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Auxiliary number for performance improvements, can be used for things like early due date warning - interpreted by type class"/>
+        <FIELD NAME="auxint2" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="component-notificationtype-instanceid" UNIQUE="true" FIELDS="component, notificationtype, instanceid" COMMENT="Prevent duplicates"/>
+        <INDEX NAME="supervisorframeworkid" UNIQUE="false" FIELDS="supervisorframeworkid" COMMENT="Index instead of key because it is not a required dependency"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_notification_user" COMMENT="Sent notifications - deleted when component instanceid is deleted">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="notificationid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Notified user"/>
+        <FIELD NAME="otherid1" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Other reference id identifying the notification"/>
+        <FIELD NAME="otherid2" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Yet another reference id identifying the notification"/>
+        <FIELD NAME="timenotified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="messageid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="The vague messageid value returned from message_send(), NULL means something went wrong"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="notificationid" TYPE="foreign" FIELDS="notificationid" REFTABLE="tool_mulib_notification" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="otherid1-otherid2" UNIQUE="false" FIELDS="otherid1, otherid2" COMMENT="Performance improvement"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_extdb_server" COMMENT="External database server">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Server name"/>
+        <FIELD NAME="dsn" TYPE="char" LENGTH="1333" NOTNULL="true" SEQUENCE="false" COMMENT="PDO connection string"/>
+        <FIELD NAME="dbuser" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="DB user name"/>
+        <FIELD NAME="dbpass" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="DB user password"/>
+        <FIELD NAME="dboptions" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON encoded PDO connection options"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Optional server note"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="name" UNIQUE="true" FIELDS="name" COMMENT="make names unique to prevent confusion"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_extdb_query" COMMENT="External database query">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Query name"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Query is usable in this context and sub-contexts"/>
+        <FIELD NAME="serverid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="External database server id"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="Plugin where query is usable"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="Type of plugin query"/>
+        <FIELD NAME="sqlquery" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="SQL query with named parameters"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Optional query note"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contextid" TYPE="foreign" FIELDS="contextid" REFTABLE="context" REFFIELDS="id"/>
+        <KEY NAME="serverid" TYPE="foreign" FIELDS="serverid" REFTABLE="tool_mulib_extdb_server" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="name" UNIQUE="true" FIELDS="name" COMMENT="make names unique to prevent confusion"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_context_parent" COMMENT="Cache of context parents - it does not include activities and blocks for performance reasons">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Context id"/>
+        <FIELD NAME="parentcontextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Parent context id"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contextid" TYPE="foreign-unique" FIELDS="contextid" REFTABLE="context" REFFIELDS="id"/>
+        <KEY NAME="parentcontextid" TYPE="foreign" FIELDS="parentcontextid" REFTABLE="context" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="tool_mulib_context_map" COMMENT="Cache of context relationships - it does not include activities and blocks for performance reasons">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Context id"/>
+        <FIELD NAME="relatedcontextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Related context id"/>
+        <FIELD NAME="distance" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="0 for the same context, 1 for immediate parent, 2 parent of parent, etc"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contextid" TYPE="foreign" FIELDS="contextid" REFTABLE="context" REFFIELDS="id"/>
+        <KEY NAME="relatedcontextid" TYPE="foreign" FIELDS="relatedcontextid" REFTABLE="context" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="contextid-distance" UNIQUE="true" FIELDS="contextid, distance" COMMENT="there is only one parent going up the context tree"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_muform_wizard" COMMENT="Temporary state of multi-page muform wizards, one row per running wizard">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Owner of the wizard state"/>
+        <FIELD NAME="sessionhash" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="sha1 of wizard name, userid, sesskey and timecreated, binds the row to one wizard and the login session"/>
+        <FIELD NAME="jsondata" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Wizard state as JSON object"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Rows older than one day are purged when a wizard starts"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated" COMMENT="Purge of old rows"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_profilefield" COMMENT="Cache of custom profile field values of supported types, one row per non-deleted user and cached field, defaults included, ignores field visibility">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="fieldid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="charvalue" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Value of text-like fields, trimmed and truncated to 255 characters"/>
+        <FIELD NAME="intvalue" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Value of checkbox and datetime fields"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="fieldid" TYPE="foreign" FIELDS="fieldid" REFTABLE="user_info_field" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid-fieldid" UNIQUE="true" FIELDS="userid, fieldid"/>
+        <INDEX NAME="fieldid-charvalue" UNIQUE="false" FIELDS="fieldid, charvalue"/>
+        <INDEX NAME="fieldid-intvalue" UNIQUE="false" FIELDS="fieldid, intvalue"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_profilefield_reference" COMMENT="Persistent usage of cached profile fields, referenced fields cannot be removed from cache">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="fieldid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Component using the field"/>
+        <FIELD NAME="area" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Type of usage in component"/>
+        <FIELD NAME="itemid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Item using the field, 0 if not applicable"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="fieldid" TYPE="foreign" FIELDS="fieldid" REFTABLE="user_info_field" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="fieldid-component-area-itemid" UNIQUE="true" FIELDS="fieldid, component, area, itemid"/>
+        <INDEX NAME="component-area-itemid" UNIQUE="false" FIELDS="component, area, itemid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_mutask" COMMENT="MuTMS tasks, one row per task class and item, see tool_mulib\mutask">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Component of the task class"/>
+        <FIELD NAME="classname" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Class extending tool_mulib\mutask"/>
+        <FIELD NAME="itemid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Item such as tool_mucohort.id, 0 means the task is not item specific; tasks with different items may run in parallel"/>
+        <FIELD NAME="idempotent" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 means one run processes all due queue entries it covers, 0 means each queue entry is processed separately"/>
+        <FIELD NAME="claim" TYPE="char" LENGTH="36" NOTNULL="false" SEQUENCE="false" COMMENT="UUIDv7 claim of the current run, NULL means not running"/>
+        <FIELD NAME="timeclaimexpires" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Set together with claim and extended by the running process, other processes may take over the claim after this time"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="classname-itemid" UNIQUE="true" FIELDS="classname, itemid"/>
+        <INDEX NAME="component" UNIQUE="false" FIELDS="component" COMMENT="Purging of uninstalled plugins"/>
+        <INDEX NAME="claim" UNIQUE="true" FIELDS="claim"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mulib_mutask_queue" COMMENT="Queue and execution history of MuTMS tasks">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="mutaskid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="subitemid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Sub item limiting the run such as tool_mucertify_certification.id, NULL means full run"/>
+        <FIELD NAME="datajson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Data for non-idempotent tasks, always NULL for idempotent tasks"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="usercreated" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="User who queued the entry, NULL if queued by the system"/>
+        <FIELD NAME="timeeffective" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Entry must not be processed before this time"/>
+        <FIELD NAME="timetoignore" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Entry not started before this time is never processed, always NULL for idempotent tasks"/>
+        <FIELD NAME="claim" TYPE="char" LENGTH="36" NOTNULL="false" SEQUENCE="false" COMMENT="Task claim of the run executing this entry, entries covered by an idempotent run get only timedequeued; NULL means the entry may still be changed"/>
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Time when the run obtained the task claim, set together with claim"/>
+        <FIELD NAME="timedequeued" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Entry left the queue and must never be processed again; without claim it was not executed, for example cancelled or covered by an idempotent run; NULL means still queued"/>
+        <FIELD NAME="errorjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Error details of a failed run, NULL means no error; failed entries are never retried"/>
+        <FIELD NAME="debugjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Debug information from the task class"/>
+        <FIELD NAME="transactionuuid" TYPE="char" LENGTH="36" NOTNULL="false" SEQUENCE="false" COMMENT="UUIDv7 of the database transaction that created or touched the idempotent entry, entries are ignored by dequeuers until it is cleared after commit"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="mutaskid" TYPE="foreign" FIELDS="mutaskid" REFTABLE="tool_mulib_mutask" REFFIELDS="id"/>
+        <KEY NAME="usercreated" TYPE="foreign" FIELDS="usercreated" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="timedequeued-timeeffective" UNIQUE="false" FIELDS="timedequeued, timeeffective" COMMENT="Lookup of due entries and purge of old entries"/>
+        <INDEX NAME="mutaskid-subitemid-timestarted" UNIQUE="false" FIELDS="mutaskid, subitemid, timestarted" COMMENT="Lookup of last clean run"/>
+        <INDEX NAME="mutaskid-timedequeued-timeeffective" UNIQUE="false" FIELDS="mutaskid, timedequeued, timeeffective" COMMENT="Lookup of due entries of one task"/>
+        <INDEX NAME="claim" UNIQUE="true" FIELDS="claim"/>
+        <INDEX NAME="transactionuuid" UNIQUE="false" FIELDS="transactionuuid" COMMENT="Finalisation of committed transactions"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>
