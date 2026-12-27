@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<libraries>
+  <!-- Everything below is pre-bundled into js/vendor/*.js together with its own
+       dependencies (markdown-it, marpit, postcss and the rest, all MIT or BSD). Versions
+       are pinned in npm-shrinkwrap.json and the bundles are rebuilt with
+       "npm run build:vendor" - see js/vendor/src/build.mjs. -->
+  <library>
+    <location>js/vendor/marp-core.js</location>
+    <name>Marp Core</name>
+    <description>The core of Marp converter, turning Markdown into slide decks in the browser.</description>
+    <version>5.0.2</version>
+    <license>MIT</license>
+    <repository>https://github.com/marp-team/marp-core</repository>
+  </library>
+  <library>
+    <location>js/vendor/marp-core.js</location>
+    <name>DOMPurify</name>
+    <description>XSS sanitizer for HTML and SVG, used on everything Marp renders before it reaches the page.</description>
+    <version>3.5.1</version>
+    <license>MPL</license>
+    <licenseversion>2.0</licenseversion>
+    <repository>https://github.com/cure53/DOMPurify</repository>
+  </library>
+  <library>
+    <location>js/vendor/marp-mathjax.js</location>
+    <name>MathJax</name>
+    <description>Typesets formulas in slides to SVG, through Marp's MathJax plugin. Loaded only by decks that hold maths.</description>
+    <version>4.1.3</version>
+    <license>Apache</license>
+    <licenseversion>2.0</licenseversion>
+    <repository>https://github.com/mathjax/MathJax-src</repository>
+  </library>
+  <library>
+    <location>js/vendor/marp-shiki.js</location>
+    <name>Shiki</name>
+    <description>Colours code in slides, through Marp's Shiki plugin with a curated set of languages. Loaded only by decks with a code block.</description>
+    <version>4.6.1</version>
+    <license>MIT</license>
+    <repository>https://github.com/shikijs/shiki</repository>
+  </library>
+  <library>
+    <location>js/vendor/marp-mermaid.js</location>
+    <name>beautiful-mermaid</name>
+    <description>Draws Mermaid diagrams in slides as SVG, through Marp's Mermaid plugin. Loaded only by decks with a diagram.</description>
+    <version>1.1.3</version>
+    <license>MIT</license>
+    <repository>https://github.com/lukilabs/beautiful-mermaid</repository>
+  </library>
+</libraries>

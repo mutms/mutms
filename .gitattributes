@@ -1,0 +1,10 @@
+# Keep development files out of camp distribution ZIPs (git archive semantics)
+.github export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+.camp export-ignore
+tests export-ignore
+AGENTS.md export-ignore
+
+# Minified bundles: text for storage and delta compression, but pointless to diff or merge.
+js/vendor/*.js -diff -merge

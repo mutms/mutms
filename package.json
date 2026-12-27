@@ -1,0 +1,21 @@
+{
+    "name": "mod_mudeck",
+    "private": true,
+    "description": "Markdown slide deck activity module for Moodle LMS",
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "build:vendor": "node js/vendor/src/build.mjs"
+    },
+    "dependencies": {
+        "@marp-team/marp-core": "^5.0.2",
+        "@mathjax/mathjax-bbm-font-extension": "^4.1.3",
+        "@mathjax/mathjax-bboldx-font-extension": "^4.1.3",
+        "@mathjax/mathjax-dsfont-font-extension": "^4.1.3",
+        "@mathjax/mathjax-mhchem-font-extension": "^4.1.3",
+        "@mathjax/src": "^4.1.3",
+        "@shikijs/transformers": "^4.6.1",
+        "beautiful-mermaid": "^1.1.3",
+        "dompurify": "^3.5.1",
+        "shiki": "^4.6.1"
+    }
+}

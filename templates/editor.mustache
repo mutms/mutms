@@ -1,0 +1,39 @@
+{{!
+    This file is part of MuTMS suite of plugins for Moodle™ LMS.
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_mudeck/editor
+
+    The part editor page: the title and the form, which lays out the fields, the slides and the media.
+
+    Context variables required for this template:
+    * formhtml - the rendered part form
+
+    Example context (json):
+    {
+        "formhtml": "<form></form>"
+    }
+}}
+<div class="mudeck-editor">
+    {{! The title, with a slot beside it the editor fills with the full screen button.
+        Server rendered, so the page still says what it is if the editor never mounts. }}
+    <h2 class="mudeck-editor-title">
+        {{#str}}part_edit, mod_mudeck{{/str}}
+        <span class="mudeck-editor-tools" data-region="mudeck-editor-tools"></span>
+    </h2>
+
+    {{{formhtml}}}
+</div>
