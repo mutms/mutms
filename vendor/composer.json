@@ -1,0 +1,10 @@
+{
+  "config": {
+    "vendor-dir": "."
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "require": {
+    "onelogin/php-saml": "^4.5"
+  }
+}
