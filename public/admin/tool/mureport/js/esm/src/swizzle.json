@@ -1,0 +1,62 @@
+{
+  "configure/columns": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "configure/editor": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "configure/filters": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "picker/filtervalue/panel": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/debugsql": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/filters": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/filterspanel": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/menu": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/pager": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/panel": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/preferences": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/savedfilters": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/savedfilterspanel": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/table": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "report/view": {
+    "eject": "risky",
+    "wrap": "risky"
+  }
+}
