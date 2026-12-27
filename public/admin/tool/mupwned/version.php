@@ -28,7 +28,7 @@ defined('MOODLE_INTERNAL') || die();
 
 /** @var stdClass $plugin */
 $plugin->component = 'tool_mupwned';
-$plugin->version = 2026121453;
+$plugin->version = 2026122753;
 $plugin->requires = 2026091600;
 $plugin->supported = [503, 503];
 $plugin->release = 'v5.3.2.01';
