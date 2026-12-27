@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>pix/monologo.svg</location>
+    <name>book icon from Bootstrap icons</name>
+    <license>MIT</license>
+    <repository>https://github.com/twbs/icons</repository>
+  </library>
+  <library>
+    <location>pix/chapter.svg</location>
+    <name>Font-Awesome File lines icon</name>
+    <version>7.1.0</version>
+    <license>CC BY</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://github.com/FortAwesome/Font-Awesome</repository>
+  </library>
+  <library>
+    <location>pix/content_create.svg</location>
+    <name>Font-Awesome Plus icon</name>
+    <version>6.7.2</version>
+    <license>CC BY</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://github.com/FortAwesome/Font-Awesome</repository>
+  </library>
+  <library>
+    <location>pix/subchapter.svg</location>
+    <name>Font-Awesome File icon</name>
+    <version>6.5.2</version>
+    <license>CC BY</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://github.com/FortAwesome/Font-Awesome</repository>
+  </library>
+  <library>
+    <location>pix/toc.svg</location>
+    <name>Font-Awesome Map icon</name>
+    <version>7.1.0</version>
+    <license>CC BY</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://github.com/FortAwesome/Font-Awesome</repository>
+  </library>
+  <library>
+    <location>pix/viewall.svg</location>
+    <name>Font-Awesome Print icon</name>
+    <version>7.1.0</version>
+    <license>CC BY</license>
+    <licenseversion>4.0</licenseversion>
+    <repository>https://github.com/FortAwesome/Font-Awesome</repository>
+  </library>
+  <library>
+    <location>vendor/dflydev/dot-access-data</location>
+    <name>dflydev/dot-access-data</name>
+    <version>3.0.3</version>
+    <license>MIT</license>
+    <repository>https://github.com/dflydev/dflydev-dot-access-data</repository>
+  </library>
+  <library>
+    <location>vendor/league/commonmark</location>
+    <name>league/commonmark</name>
+    <version>2.10.11</version>
+    <license>BSD-3-Clause</license>
+    <repository>https://github.com/thephpleague/commonmark</repository>
+  </library>
+  <library>
+    <location>vendor/league/config</location>
+    <name>league/config</name>
+    <version>1.2.0</version>
+    <license>BSD-3-Clause</license>
+    <repository>https://github.com/thephpleague/config</repository>
+  </library>
+  <library>
+    <location>vendor/mutms/commonmark-extra</location>
+    <name>mutms/commonmark-extra</name>
+    <version>dev-main (7bed31d)</version>
+    <license>MIT</license>
+    <repository>https://github.com/mutms/commonmark-extra</repository>
+  </library>
+  <library>
+    <location>vendor/nette/schema</location>
+    <name>nette/schema</name>
+    <version>1.4.0</version>
+    <license>BSD-3-Clause</license>
+    <repository>https://github.com/nette/schema</repository>
+  </library>
+  <library>
+    <location>vendor/nette/utils</location>
+    <name>nette/utils</name>
+    <version>4.1.6</version>
+    <license>BSD-3-Clause</license>
+    <repository>https://github.com/nette/utils</repository>
+  </library>
+  <library>
+    <location>vendor/pomodocs/commonmark-alert</location>
+    <name>pomodocs/commonmark-alert</name>
+    <version>dev-mutms-php81 (cb71077)</version>
+    <license>MIT</license>
+    <repository>https://github.com/mutms/commonmark-alert</repository>
+  </library>
+  <library>
+    <location>vendor/psr/event-dispatcher</location>
+    <name>psr/event-dispatcher</name>
+    <version>1.0.0</version>
+    <license>MIT</license>
+    <repository>https://github.com/php-fig/event-dispatcher</repository>
+  </library>
+  <library>
+    <location>vendor/symfony/deprecation-contracts</location>
+    <name>symfony/deprecation-contracts</name>
+    <version>3.8.1</version>
+    <license>MIT</license>
+    <repository>https://github.com/symfony/deprecation-contracts</repository>
+  </library>
+  <library>
+    <location>vendor/symfony/polyfill-php80</location>
+    <name>symfony/polyfill-php80</name>
+    <version>1.43.0</version>
+    <license>MIT</license>
+    <repository>https://github.com/symfony/polyfill-php80</repository>
+  </library>
+  <library>
+    <location>vendor/composer</location>
+    <name>Composer</name>
+    <license>MIT</license>
+    <repository>https://github.com/composer/composer</repository>
+  </library>
+  <library>
+    <location>vendor/autoload.php</location>
+    <name>Composer</name>
+    <license>MIT</license>
+    <repository>https://github.com/composer/composer</repository>
+  </library>
+</libraries>
