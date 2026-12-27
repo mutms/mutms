@@ -77,6 +77,8 @@ final class mutask_queue_test extends \advanced_testcase {
             $statuses[$row['key']] = strip_tags($row['cells']['entry:status']);
             $this->assertSame(job_fixture::class, $row['cells']['mutask:classname']);
         }
+        // The jobs may be queued in different seconds, which changes the default sort order.
+        ksort($statuses);
         $this->assertSame([
             $queued => 'Queued',
             $running => 'Running',
