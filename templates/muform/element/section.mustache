@@ -1,0 +1,46 @@
+{{!
+    This file is part of MuTMS suite of plugins for Moodle™ LMS.
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tool_mulib/muform/element/section
+
+    Form section rendered as fieldset, child elements are rendered inside.
+
+    Context variables required for this template:
+    * name - element name
+    * type - element type, short class name
+    * component - component defining the element
+    * id - html id
+    * label - legend text
+    * is_disabled - true if initially disabled
+    * is_hidden - true if initially hidden
+    * elements_byname - rendered elements with name and html indexed by element name, for custom templates
+    * elements - list of child elements with name and html
+    * header_elements - child elements rendered in the legend next to the label (set_header_elements())
+
+    Example context (json):
+    {
+        "name": "general", "type": "text", "component": "tool_mulib", "id": "id_general",
+        "label": "General", "is_hidden": false, "is_disabled": false,
+        "elements_byname": {"name": {"name": "name", "html": "<div>...</div>"} },
+        "elements": [{"name": "name", "html": "<div>...</div>"}], "header_elements": []
+    }
+}}
+<fieldset id="fitem_{{id}}" class="muform-section mb-4" data-muform-element="{{type}}" data-muform-component="{{component}}" data-muform-name="{{name}}"{{#is_hidden}} hidden data-muform-hidden="1"{{/is_hidden}}{{#is_disabled}} data-muform-disabled="1"{{/is_disabled}}>
+    {{^header_elements.0}}<legend id="{{id}}" class="h4 mb-3">{{label}}</legend>{{/header_elements.0}}
+    {{#header_elements.0}}<legend id="{{id}}" class="h4 mb-3 d-flex align-items-center gap-1"><span>{{label}}</span>{{#header_elements}}{{{html}}}{{/header_elements}}</legend>{{/header_elements.0}}
+    {{#elements}}{{{html}}}{{/elements}}
+</fieldset>

@@ -1,0 +1,821 @@
+/* muform: check boxes and radios start at the text line of the label column. */
+.muform [data-muform-element="checkbox"] > .felement,
+.muform [data-muform-element="checkboxes"] > .felement,
+.muform [data-muform-element="radios"] > .felement,
+.muform [data-muform-element="yesno"] > .felement {
+    padding-top: calc(0.375rem + var(--bs-border-width));
+}
+
+/* muform: card options of radiocards and checkboxcards elements, the whole card is clickable.
+   Inspired by Bootstrap 6 field group cards, own Bootstrap 5 compatible implementation.
+   Unlike Bootstrap 6 every card has a visible border with the contrast of input borders
+   and the selected card is marked by the primary colour, not only by a faint background. */
+.muform .muform-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+/* Columns follow the width of the element (container queries): one in narrow dialogs,
+   two from 32rem, three (or four) from 50rem such as in full page forms; see set_max_columns(). */
+.muform .muform-cards-container {
+    /* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator */
+    container-type: inline-size;
+}
+
+/* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator */
+@container (min-width: 32rem) {
+    .muform .muform-cards:not(.muform-cards-single) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .muform .muform-cards:not(.muform-cards-single) > .muform-cards-group {
+        grid-column: 1 / -1;
+    }
+}
+
+/* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator */
+@container (min-width: 50rem) {
+    .muform .muform-cards:not(.muform-cards-single):not(.muform-cards-max2):not(.muform-cards-max4) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .muform .muform-cards:not(.muform-cards-single).muform-cards-max4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+/* More columns whenever each fits the minimum width (set_min_column_width()), never more than the maximum. */
+.muform .muform-cards.muform-cards-fit {
+    display: grid;
+    --muform-cards-fit-width: calc((100% - (var(--muform-cards-columns) - 1) * 0.5rem) / var(--muform-cards-columns));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--muform-cards-min-width), var(--muform-cards-fit-width))), 1fr));
+}
+.muform .muform-cards.muform-cards-fit > .muform-cards-group {
+    grid-column: 1 / -1;
+}
+.muform .muform-card {
+    position: relative;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+    border: var(--bs-border-width) solid var(--bs-gray-500);
+    border-radius: var(--bs-border-radius-lg);
+    cursor: pointer;
+}
+.muform .muform-card:hover {
+    background-color: var(--bs-secondary-bg);
+}
+.muform .muform-card:has(:checked) {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+    /* Thicker border without moving the content. */
+    box-shadow: inset 0 0 0 var(--bs-border-width) var(--bs-primary);
+}
+.muform .muform-card:has(:focus-visible) {
+    box-shadow: 0 0 0 var(--bs-focus-ring-width, 0.25rem) var(--bs-focus-ring-color);
+}
+.muform .muform-card:has(:checked):has(:focus-visible) {
+    box-shadow:
+        inset 0 0 0 var(--bs-border-width) var(--bs-primary),
+        0 0 0 var(--bs-focus-ring-width, 0.25rem) var(--bs-focus-ring-color);
+}
+.muform .muform-card:has(:disabled) {
+    cursor: default;
+}
+/* Locked selection stays readable, the disabled radio says it cannot be changed. */
+.muform .muform-card:has(:disabled):not(:has(:checked)) {
+    opacity: 0.65;
+}
+.muform .muform-card .form-check-input:disabled:checked ~ .form-check-label {
+    opacity: 1;
+}
+.muform .muform-card:has(:disabled):not(:has(:checked)):hover {
+    background-color: transparent;
+}
+
+@media (forced-colors: active) {
+    .muform .muform-card {
+        /* stylelint-disable-next-line csstree/validator -- system colours are not known to the validator */
+        border-color: CanvasText;
+    }
+    .muform .muform-card:has(:checked) {
+        border-color: Highlight;
+        outline: var(--bs-border-width) solid Highlight;
+        outline-offset: calc(-2 * var(--bs-border-width));
+    }
+}
+.muform .muform-card .form-check-input {
+    position: relative;
+    z-index: 1;
+    margin-left: -1.5rem;
+}
+.muform .muform-card .form-check-label {
+    margin-left: 0;
+    padding-left: 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+.muform .muform-card:has(:disabled) .form-check-label {
+    cursor: default;
+}
+.muform .muform-card .form-check-label::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+/* Cards with icons (set_icons()): a big icon first, the check box or radio in the top right corner,
+   the whole card stays clickable through the label. */
+.muform .muform-card.muform-card-iconic {
+    padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+}
+.muform .muform-card.muform-card-iconic .form-check-input {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    float: none;
+    margin: 0;
+}
+.muform .muform-card.muform-card-iconic .form-check-label {
+    display: block;
+    margin: 0.5rem 0 0;
+    padding-left: 0;
+}
+.muform .muform-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.125rem;
+    color: var(--bs-white, #fff);
+    background-color: var(--bs-primary);
+    border-radius: var(--bs-border-radius);
+}
+.muform .muform-card-icon:empty {
+    background-color: var(--bs-secondary-bg);
+}
+/* Images bring their own shape and colours. */
+.muform .muform-card-icon.muform-card-icon-image {
+    background-color: transparent;
+}
+.muform .muform-card-icon img {
+    width: 100%;
+    height: 100%;
+}
+
+/* muform: the gap between a check box or radio and its text is clickable too. */
+.muform .form-check-input + .form-check-label {
+    margin-left: -0.5em;
+    padding-left: 0.5em;
+}
+
+/* muform: locked elements keep their label readable but clearly inactive. */
+.muform [data-muform-disabled] > .col-form-label {
+    opacity: 0.65;
+}
+
+/* muform: wizard stepper, vertical in narrow containers and horizontal when there is enough space,
+   horizontal only up to 6 steps, in wide wizards such as full page forms a sticky column left of the form.
+   Inspired by Bootstrap 6 stepper, own Bootstrap 5 compatible implementation,
+   MuTMS cannot wait for the Bootstrap 6 migration of Moodle. */
+.muform-wizard-stages {
+    margin-bottom: 1.5rem;
+    /* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator yet */
+    container-type: inline-size;
+}
+.muform-stepper {
+    --muform-stepper-size: 2rem;
+    --muform-stepper-gap: 1rem;
+    --muform-stepper-track-size: 0.125rem;
+    --muform-stepper-bg: var(--bs-secondary-bg);
+    --muform-stepper-color: var(--bs-body-color);
+    --muform-stepper-active-bg: var(--bs-primary);
+    --muform-stepper-active-color: var(--bs-white, #fff);
+    display: grid;
+    grid-auto-flow: row;
+    gap: var(--muform-stepper-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.muform-stepper-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--muform-stepper-size) auto;
+    gap: 0.5rem;
+    align-items: center;
+}
+.muform-stepper-number {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--muform-stepper-size);
+    height: var(--muform-stepper-size);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--muform-stepper-color);
+    background-color: var(--muform-stepper-bg);
+    border-radius: 50%;
+}
+/* The connecting line to the next step. */
+.muform-stepper-item::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc((var(--muform-stepper-size) - var(--muform-stepper-track-size)) * 0.5);
+    width: var(--muform-stepper-track-size);
+    height: calc(100% + var(--muform-stepper-gap));
+    content: "";
+    background-color: var(--muform-stepper-bg);
+}
+.muform-stepper-item:last-child::after {
+    display: none;
+}
+.muform-stepper-item.active .muform-stepper-number,
+.muform-stepper-item.active::after {
+    color: var(--muform-stepper-active-color);
+    background-color: var(--muform-stepper-active-bg);
+}
+/* The line leads to an active step only. */
+.muform-stepper-item.active:not(:has(+ .muform-stepper-item.active))::after {
+    background-color: var(--muform-stepper-bg);
+}
+.muform-stepper-item.current .muform-stepper-number {
+    box-shadow: 0 0 0 0.25rem var(--bs-primary-bg-subtle);
+}
+.muform-stepper-item.current .muform-stepper-label {
+    font-weight: 600;
+}
+.muform-stepper-item.disabled .muform-stepper-label {
+    color: var(--bs-secondary-color);
+}
+/* Stages that do not apply now, the wizard moves past them. */
+.muform-stepper-item.skipped .muform-stepper-number,
+.muform-stepper-item.skipped .muform-stepper-label,
+.muform-stepper-item.skipped .muform-stepper-description {
+    opacity: 0.5;
+}
+.muform-stepper-item.skipped .muform-stepper-label {
+    text-decoration: line-through;
+}
+.muform-stepper-item a.muform-stepper-label {
+    text-decoration: none;
+}
+.muform-stepper-item a.muform-stepper-label:hover {
+    text-decoration: underline;
+}
+
+/* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator yet */
+@container (min-width: 30rem) {
+    .muform-stepper:not(:has(> :nth-child(7))) {
+        grid-auto-columns: 1fr;
+        grid-auto-flow: column;
+    }
+    .muform-stepper:not(:has(> :nth-child(7))) .muform-stepper-item {
+        grid-template-rows: var(--muform-stepper-size) auto;
+        grid-template-columns: auto;
+        align-items: start;
+        justify-items: center;
+        text-align: center;
+    }
+    .muform-stepper:not(:has(> :nth-child(7))) .muform-stepper-item::after {
+        inset-block-start: calc((var(--muform-stepper-size) - var(--muform-stepper-track-size)) * 0.5);
+        inset-inline-start: 50%;
+        width: calc(100% + var(--muform-stepper-gap));
+        height: var(--muform-stepper-track-size);
+    }
+}
+
+.muform-wizard-container {
+    /* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator yet */
+    container-type: inline-size;
+}
+
+/* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator yet */
+@container (min-width: 64rem) {
+    .muform-wizard {
+        display: grid;
+        grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: start;
+    }
+    /* The column is narrower than 30rem, so the stepper inside is vertical. */
+    .muform-wizard-stages {
+        position: sticky;
+        top: 5rem;
+        max-height: calc(100vh - 6rem);
+        margin-bottom: 0;
+        overflow-y: auto;
+    }
+}
+
+/* muform: step descriptions, only in the vertical stepper. */
+.muform-stepper-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.muform-stepper-description {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--bs-secondary-color);
+}
+/* stylelint-disable-next-line csstree/validator -- container queries are not known to the validator yet */
+@container (min-width: 30rem) {
+    .muform-stepper:not(:has(> :nth-child(7))) .muform-stepper-description {
+        display: none;
+    }
+}
+.muform-wizard-heading {
+    margin-bottom: 1.5rem;
+}
+
+/* muform: wizard stages have labels above the controls, the stepper already takes the left column. */
+.muform-wizard-form .muform-element > .col-md-3,
+.muform-wizard-form .muform-element > .col-md-9 {
+    flex: 0 0 auto;
+    width: 100%;
+}
+/* The label has the pb-0 utility (important), the space below it is a margin. */
+.muform-wizard-form .muform-element > .col-form-label {
+    padding-top: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+/* Required marker and help icon right after the label, not pushed to the end of the line
+   (more specific than the Boost rule for .mform labels, themes load after plugin styles). */
+.muform-wizard-form .mform .muform-element > .col-form-label .form-label-addon {
+    margin-left: 0.25rem;
+}
+/* Elements without a label, such as checkboxes with their text, do not keep an empty line. */
+.muform-wizard-form .muform-element > .col-form-label:has(> :is(label, span):empty):not(:has(.form-label-addon > *)) {
+    display: none;
+}
+
+/* muform: wizard button bar sticks to the bottom of the page, Back and progress left,
+   other buttons right with the primary one last; the right group is reversed, see the template. */
+.muform-wizardbuttons {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+    margin: 1.5rem calc(-1 * var(--bs-card-spacer-x, 1rem)) calc(-1 * var(--bs-card-spacer-y, 1rem));
+    padding: 0.75rem var(--bs-card-spacer-x, 1rem);
+    background-color: var(--bs-card-bg, var(--bs-body-bg));
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+    border-bottom-right-radius: var(--bs-card-inner-border-radius, 0);
+    border-bottom-left-radius: var(--bs-card-inner-border-radius, 0);
+}
+.muform-wizardbuttons::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 1.5rem;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(to bottom, transparent, var(--bs-card-bg, var(--bs-body-bg)));
+    backdrop-filter: blur(2px);
+    mask-image: linear-gradient(to bottom, transparent, #000);
+}
+.muform-wizardbuttons-back {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+    order: 1;
+}
+.muform-wizardbuttons-progress {
+    order: 2;
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+}
+.muform-wizardbuttons-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row-reverse;
+    flex-wrap: wrap-reverse;
+    gap: 0.5rem;
+    order: 3;
+}
+.muform-wizardbuttons-progress:empty {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .muform-wizardbuttons-progress {
+        display: none;
+    }
+}
+body.behat-site .muform-wizardbuttons {
+    position: static;
+}
+body.behat-site .muform-wizardbuttons::before {
+    display: none;
+}
+
+/* muform: native dialogs, styled like Bootstrap modals. */
+dialog.muform-dialog {
+    --bs-modal-padding: 1rem;
+    --bs-modal-color: var(--bs-body-color);
+    --bs-modal-bg: var(--bs-body-bg);
+    --bs-modal-border-color: var(--bs-border-color-translucent);
+    --bs-modal-border-width: var(--bs-border-width);
+    --bs-modal-border-radius: var(--bs-border-radius-lg);
+    --bs-modal-box-shadow: var(--bs-box-shadow-sm);
+    --bs-modal-inner-border-radius: calc(var(--bs-border-radius-lg) - var(--bs-border-width));
+    --bs-modal-header-padding-x: 1rem;
+    --bs-modal-header-padding-y: 1rem;
+    --bs-modal-header-padding: 1rem 1rem;
+    --bs-modal-header-border-color: var(--bs-border-color);
+    --bs-modal-header-border-width: var(--bs-border-width);
+    --bs-modal-title-line-height: 1.5;
+    --bs-modal-footer-gap: 0.5rem;
+    --bs-modal-footer-bg: transparent;
+    --bs-modal-footer-border-color: var(--bs-border-color);
+    --bs-modal-footer-border-width: var(--bs-border-width);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--bs-modal-color);
+    width: 500px;
+    max-width: 95vw;
+    max-height: 95vh;
+    overflow: visible;
+}
+/* muform: dialogs sit near the top like Moodle modals instead of the native vertical centring. */
+dialog.muform-dialog {
+    margin-top: 0.5rem;
+    margin-bottom: auto;
+}
+
+@media (min-width: 576px) {
+    dialog.muform-dialog {
+        margin-top: 1.75rem;
+    }
+}
+
+dialog.muform-dialog.muform-dialog-lg {
+    width: 800px;
+}
+dialog.muform-dialog.muform-dialog-xl {
+    width: 1140px;
+}
+dialog.muform-dialog.muform-dialog-xxl {
+    width: 1440px;
+}
+dialog.muform-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+dialog.muform-dialog .modal-content {
+    background-color: var(--bs-modal-bg);
+    border: var(--bs-modal-border-width) solid var(--bs-modal-border-color);
+    border-radius: var(--bs-modal-border-radius);
+    box-shadow: var(--bs-modal-box-shadow);
+}
+/* muform: legacy YUI dialogues such as the file picker are moved into the dialog, they must fit the window.
+   YUI sets top and height inline on every show, only !important overrides them. */
+/* stylelint-disable declaration-no-important */
+dialog.muform-dialog > .moodle-dialogue-base > .moodle-dialogue {
+    position: fixed !important;
+    top: 2.5vh !important;
+    height: auto !important;
+    max-height: 95vh;
+    overflow-y: auto;
+}
+/* stylelint-enable declaration-no-important */
+/* muform: the page behind modal dialogs and panels does not scroll, like with Bootstrap modals. */
+html:has(dialog.muform-dialog[open]),
+html:has(dialog.tool_mulib-picker-panel[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+dialog.muform-dialog .modal-body {
+    max-height: calc(95vh - 5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-bottom: 3rem;
+}
+dialog.muform-dialog .modal-content {
+    position: relative;
+}
+dialog.muform-dialog .muform-dialog-more {
+    position: absolute;
+    bottom: 0.75rem;
+    left: var(--bs-modal-padding);
+    z-index: 3;
+    box-shadow: var(--bs-box-shadow);
+}
+/* muform: Behat clicks reach elements under the More pill and the buttons stay in the form, like core fixed elements
+   on Behat sites. */
+body.behat-site dialog.muform-dialog .muform-dialog-more {
+    pointer-events: none;
+}
+body.behat-site dialog.muform-dialog .muform-buttons-sticky {
+    position: static;
+}
+/* muform: buttons stick to the bottom of dialogs on large screens, small screens need the space for the form. */
+@media (min-width: 768px) and (min-height: 600px) {
+    dialog.muform-dialog .muform-buttons-sticky {
+        position: sticky;
+        bottom: calc(-1 * var(--bs-modal-padding));
+        z-index: 2;
+        margin-bottom: calc(-1 * var(--bs-modal-padding));
+        padding-block: 0.75rem;
+        background-color: var(--bs-modal-bg);
+        border-top: var(--bs-border-width) solid var(--bs-border-color);
+    }
+    dialog.muform-dialog .muform-buttons-sticky::before {
+        position: absolute;
+        right: 0;
+        bottom: 100%;
+        left: 0;
+        height: 1.5rem;
+        pointer-events: none;
+        content: "";
+        background: linear-gradient(to bottom, transparent, var(--bs-modal-bg));
+        backdrop-filter: blur(2px);
+        mask-image: linear-gradient(to bottom, transparent, #000);
+    }
+    dialog.muform-dialog .modal-body:has(.muform-buttons-sticky:not([hidden])) {
+        scroll-padding-bottom: 6rem;
+    }
+    dialog.muform-dialog .modal-content:has(.muform-buttons-sticky:not([hidden])) .muform-dialog-more {
+        bottom: 1.25rem;
+    }
+}
+
+/* muform: datetime picker island. */
+.muform-datetime-picker {
+    display: inline-flex;
+}
+.muform-datetime-empty [data-muform-datetime-clear] {
+    display: none;
+}
+.tool_mulib-date-calendar table td,
+.tool_mulib-date-calendar table th {
+    padding: 0.1rem;
+}
+.tool_mulib-date-calendar .tool_mulib-date-day {
+    width: 2.75rem;
+    height: 2.5rem;
+    padding: 0;
+}
+.tool_mulib-date-recent {
+    width: 100%;
+    max-width: 20rem;
+}
+
+.tool_mulib-date-timelabel {
+    min-width: 5rem;
+}
+
+/* muform: secrets and shared keys are masked text inputs, never password inputs. */
+.muform-secret-masked,
+.muform-sharedkey-masked {
+    -webkit-text-security: disc;
+}
+.muform-secret-actions,
+.muform-sharedkey-actions {
+    display: inline-flex;
+}
+
+/* muform: equal width digits so dates and numbers line up between rows. */
+[data-muform-element="datetime"] .felement,
+[data-muform-element="number"] .felement {
+    font-variant-numeric: tabular-nums;
+}
+
+/* muform: placeholders must not look like values, italics keep the contrast Bootstrap chose. */
+.muform .form-control::placeholder,
+.muform .muform-autocomplete-input::placeholder {
+    font-style: italic;
+}
+
+/* muform: the core file manager widget cannot be disabled, lock it visually and for pointer input. */
+.muform-filemanager-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* muform: autocomplete result lists float above editors and other islands, same layer as the datetime panel. */
+.muform-autocomplete-listbox,
+.muform-tags-listbox {
+    z-index: 1060;
+    background-color: var(--bs-body-bg, #fff);
+}
+
+/* muform: token field chips like Bootstrap 6 combobox chips, light background, darker on hover,
+   corners half of the field radius, remove button at the end. */
+.muform-chip {
+    --muform-chip-bg: rgba(var(--bs-emphasis-color-rgb), 0.06);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+    padding-inline: 0.5rem 0.125rem;
+    font-size: 0.875em;
+    line-height: 1.25;
+    color: var(--bs-body-color);
+    background-color: var(--muform-chip-bg);
+    border-radius: calc(var(--bs-border-radius) / 2);
+}
+.muform-chip:hover {
+    --muform-chip-bg: rgba(var(--bs-emphasis-color-rgb), 0.12);
+}
+.muform-chip.muform-chip-error {
+    --muform-chip-bg: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
+.muform-chip.muform-chip-error:hover {
+    --muform-chip-bg: var(--bs-danger-border-subtle);
+}
+.muform-chip-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: calc(var(--bs-border-radius) / 2);
+    opacity: 0.65;
+}
+.muform-chip-dismiss:hover,
+.muform-chip-dismiss:focus-visible {
+    opacity: 1;
+}
+.muform-chip-dismiss .icon {
+    width: auto;
+    height: auto;
+    font-size: 0.75rem;
+}
+
+/* muform: token field search inputs keep some space around the typed text,
+   the focus ring belongs to the whole field, not to the inner input. */
+.muform-autocompletemany-field .muform-autocomplete-input,
+.muform-tags-field .muform-tags-input {
+    min-width: 8rem;
+    padding: 0.125rem 0.375rem;
+    outline: 0;
+    box-shadow: none;
+}
+.muform-autocompletemany-field:focus-within,
+.muform-tags-field:focus-within {
+    border-color: var(--bs-primary-border-subtle);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width, 0.25rem) var(--bs-focus-ring-color);
+}
+
+/* muform: explicit input widths, small / medium (default) / full; never wider than the column on small screens. */
+.muform .felement .muform-width-small {
+    width: 10rem;
+    max-width: 100%;
+}
+.muform .felement .muform-width-medium {
+    width: 24rem;
+    max-width: 100%;
+}
+.muform .felement .muform-width-full {
+    width: 100%;
+}
+
+/* muform: date and time ranges such as "11/6/2026 11:30 PM - 1:30 AM +1" do not fit the default input size. */
+.muform .felement .muform-datetimerange-input {
+    width: 20rem;
+    max-width: 100%;
+}
+
+/* muform: duration and date interval unit inputs, three digits. */
+.muform .felement .muform-duration-input,
+.muform .felement .muform-dateinterval-input {
+    width: 3.5rem;
+}
+
+/* muform: selected value of the single picker, looks like the input it replaces. */
+.muform .muform-autocomplete-selected {
+    cursor: text;
+    min-height: calc(1.5em + 0.75rem + 2px);
+}
+
+/* Collapsible form sections, see tool_mulib\muform\element\collapsible - Bootstrap accordion on details/summary. */
+.muform .muform-collapsible > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.muform .muform-collapsible > summary::-webkit-details-marker {
+    display: none;
+}
+.muform .muform-collapsible:not([open]) > summary.accordion-button {
+    color: var(--bs-accordion-btn-color);
+    background-color: var(--bs-accordion-btn-bg);
+    box-shadow: none;
+}
+.muform .muform-collapsible:not([open]) > summary.accordion-button::after {
+    background-image: var(--bs-accordion-btn-icon);
+    transform: none;
+}
+.muform .muform-collapsible:not([open]):last-of-type > summary.accordion-button {
+    border-bottom-right-radius: var(--bs-accordion-inner-border-radius);
+    border-bottom-left-radius: var(--bs-accordion-inner-border-radius);
+}
+/* Header elements are right aligned before the chevron, Bootstrap pushes the chevron with an auto margin too. */
+.muform .muform-collapsible > summary.accordion-button:has(.muform-collapsible-header)::after {
+    margin-left: 0;
+}
+.muform .muform-collapsible:first-of-type > summary.accordion-button {
+    border-top-left-radius: var(--bs-accordion-inner-border-radius);
+    border-top-right-radius: var(--bs-accordion-inner-border-radius);
+}
+
+/* Text collapsed to one line, see tool_mulib\output\expandable_text. */
+.tool_mulib-expandable-text > summary {
+    cursor: pointer;
+}
+.tool_mulib-expandable-text[open] > summary {
+    margin-bottom: 0.5rem;
+}
+/* The short text guessed from the full text would only repeat its beginning. */
+.tool_mulib-expandable-text-guessed[open] > summary {
+    margin-bottom: 0;
+}
+.tool_mulib-expandable-text-guessed[open] > summary > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Picker panels: a modal dialog over the right half of the screen, the form stays visible on the left. */
+dialog.tool_mulib-picker-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: 50vw;
+    min-width: 36rem;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    box-shadow: var(--bs-box-shadow-lg);
+}
+
+@media (max-width: 36rem) {
+    dialog.tool_mulib-picker-panel {
+        width: 100vw;
+        min-width: 0;
+    }
+}
+
+dialog.tool_mulib-picker-panel::backdrop {
+    background: rgba(0, 0, 0, .15);
+}
+
+dialog.tool_mulib-picker-panel thead th {
+    background: var(--bs-body-bg);
+}
+
+/* Plain data tables in a flat card, the same look as mureport tables: grey header band, small text, Moodle greys. */
+.tool_mulib-table-card {
+    --bs-card-border-color: var(--mds-border-subtle, var(--bs-border-color-translucent));
+    overflow: hidden;
+}
+.tool_mulib-table.table {
+    --bs-table-color: var(--mds-text-default, var(--bs-body-color));
+    --bs-table-bg: var(--mds-bg-surface-default, var(--bs-card-bg, var(--bs-white)));
+    --bs-table-hover-bg: var(--mds-bg-surface-subtle, var(--bs-tertiary-bg));
+    --bs-table-hover-color: var(--bs-body-color);
+    --bs-table-border-color: var(--mds-border-subtle, var(--bs-card-border-color));
+    font-size: 0.875rem;
+}
+.tool_mulib-table > thead > tr > th {
+    background-color: var(--mds-bg-surface-strong, var(--bs-secondary-bg));
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.tool_mulib-table > tbody > tr:last-child > td {
+    border-bottom-width: 0;
+}
+.tool_mulib-table pre {
+    margin: 0;
+    max-height: 8rem;
+    overflow: auto;
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+}
+.tool_mulib-table .tool_mulib-table-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: end;
+}
