@@ -1,0 +1,47 @@
+{{!
+    This file is part of MuTMS suite of plugins for Moodle™ LMS.
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tool_mureport/report_full
+
+    Full report UI shell: filters, table, pager and panel; rows are loaded by the browser through report routes.
+    Empty reports show only the message.
+
+    Example context (json):
+    {
+        "emptymessage": null,
+        "uniqid": "tool_mureport_report_abc",
+        "reportid": 5,
+        "constraints": "{}",
+        "structure": "{\"columns\":[],\"filters\":[],\"multisearch\":\"Search\",\"sorting\":[],\"pagesizes\":[20],\"pagesize\":20}",
+        "strings": "{}",
+        "userid": 2,
+        "pageowner": true,
+        "savedfilterid": 0
+    }
+}}
+{{#emptymessage}}
+<div class="alert alert-info tool_mureport-empty">{{.}}</div>
+{{/emptymessage}}
+{{^emptymessage}}
+<div id="{{uniqid}}" class="tool_mureport-report" data-report-id="{{reportid}}" data-constraints="{{constraints}}"
+    data-structure="{{structure}}" data-strings="{{strings}}" data-userid="{{userid}}"
+    data-page-owner="{{#pageowner}}1{{/pageowner}}{{^pageowner}}0{{/pageowner}}" data-saved-filter-id="{{savedfilterid}}"></div>
+<script type="module">
+import {initReport} from '@moodle/lms/tool_mureport/report';
+initReport(document.getElementById('{{uniqid}}'));
+</script>
+{{/emptymessage}}

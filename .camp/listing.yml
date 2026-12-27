@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://camp-registry.org/schema/listing.schema.json
+# camp listing manifest — this plugin's page at https://camp-registry.org/
+# Edit freely and commit: camp ingests this file at each tagged release.
+#
+# Add prose with a description block (markdown, no raw HTML):
+#   description: |
+#     What the plugin does, and who it is for.
+name: Advanced report builder
+summary: System reports with live search, filter chips, saved filters, configurable columns and export. Part of the MuTMS suite.
+description: |
+  Report engine and report interface of the suite's plugins for Moodle™ LMS, a separate engine
+  that looks familiar to users of the Moodle report builder, but is not an extension of it.
+
+  - One search box and filter chips above the table, results update while typing
+  - Personal saved filters, selected automatically when they match and bookmarkable
+  - Row actions in dialogs and bulk actions with selection kept across pages
+  - Administrators configure columns, filters and settings of system reports above the live report
+  - Export to Excel, OpenDocument, CSV, HTML and PDF with real dates and numbers in spreadsheets
+  - Custom user profile fields as columns, filters and sorting, respecting field visibility
+
+  Part of the [MuTMS suite](https://github.com/mutms) of open source plugins for Moodle™ LMS,
+  commercial support is available.
+screenshots:
+  - path: .camp/screenshots/filters.png
+    caption: Filter chips with immediate updates of the report
+  - path: .camp/screenshots/savedfilters.png
+    caption: Personal saved filters
+  - path: .camp/screenshots/export.png
+    caption: Export to spreadsheets, CSV, HTML and PDF
+  - path: .camp/screenshots/configure.png
+    caption: Columns configured right above the live report
+  - path: .camp/screenshots/configurepage.png
+    caption: Filters of a system report configured by an administrator
+# Disclosure labels — all that apply:
+#   fully-free | freemium | paid-service | external-account
+#   donation-supported | commercial-support-available
+labels:
+  - fully-free
+  - commercial-support-available
+links:
+  docs: https://github.com/mutms/moodle-tool_mureport#readme
+  issues: https://github.com/mutms/moodle-tool_mureport/issues

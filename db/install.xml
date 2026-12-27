@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="admin/tool/mureport/db" VERSION="20261120" COMMENT="XMLDB file for tool_mureport plugin"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="tool_mureport_type" COMMENT="Report types, each defined by a PHP class, created on first use; when a report class is removed from a plugin, an explicit upgrade step must purge its data">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="component" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Component that owns the report type"/>
+        <FIELD NAME="classname" TYPE="char" LENGTH="254" NOTNULL="true" SEQUENCE="false" COMMENT="PHP class defining the report type: system report class, or the generic custom report class"/>
+        <FIELD NAME="systemreport" TYPE="int" LENGTH="1" NOTNULL="true" SEQUENCE="false" COMMENT="1 means system report, 0 means custom report; set from the class when the record is created"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="classname" UNIQUE="true" FIELDS="classname"/>
+        <INDEX NAME="component" UNIQUE="false" FIELDS="component" COMMENT="Cleanup after component uninstall"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mureport_report" COMMENT="Reports, system report types have one report in system context with itemid 0 for now">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="typeid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Context of the report, used for access control and restrictions"/>
+        <FIELD NAME="itemid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Report item, for example custom report definition id, 0 if not used"/>
+        <FIELD NAME="columnsjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Configured list of column selectors with checks, null means defaults from code"/>
+        <FIELD NAME="filtersjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Configured list of filter selectors with checks, null means defaults from code"/>
+        <FIELD NAME="settingsjson" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Configured report settings, missing values and null mean defaults from code"/>
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Incremented on every configuration change"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Time of the last configuration change"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="typeid" TYPE="foreign" FIELDS="typeid" REFTABLE="tool_mureport_type" REFFIELDS="id"/>
+        <KEY NAME="contextid" TYPE="foreign" FIELDS="contextid" REFTABLE="context" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="typeid-contextid-itemid" UNIQUE="true" FIELDS="typeid, contextid, itemid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="tool_mureport_saved_filter" COMMENT="Saved filters created by users, predefined saved filters are defined in code">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="reportid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Owner of the saved filter"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="254" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="filtersjson" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="JSON encoded filter values, constraints are never stored"/>
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Incremented on every change, used in cache keys and to detect changes while report is open"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="reportid" TYPE="foreign" FIELDS="reportid" REFTABLE="tool_mureport_report" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>
