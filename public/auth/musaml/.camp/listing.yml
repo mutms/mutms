@@ -9,8 +9,28 @@
 name: SAML authentication
 summary: SAML 2.0 single sign-on with multiple identity providers, based on the php-saml library. Part of the MuTMS suite.
 description: |
-  Users log in to Moodle™ LMS through SAML 2.0 identity providers, such as Google
-  Workspace, Keycloak, Microsoft Entra ID, Okta or Zitadel.
+  Users log in to Moodle™ LMS through SAML 2.0 identity providers. Metadata of these is
+  recognised and the usual settings are filled in, each has a
+  [setup guide](https://github.com/mutms/moodle-auth_musaml/blob/MOODLE_503_DEV/docs/providers/README.md):
+
+  - Active Directory Federation Services
+  - Apereo CAS
+  - authentik
+  - Authgear
+  - Casdoor
+  - Google Workspace
+  - Keycloak
+  - LemonLDAP::NG
+  - Microsoft Entra ID
+  - Okta
+  - Shibboleth
+  - SimpleSAMLphp
+  - WSO2 Identity Server
+  - Zitadel
+
+  Any other SAML 2.0 identity provider works with the generic settings.
+
+  Features:
 
   - Any number of identity providers, each with its own attribute mappings
   - Tenant identity providers appear on the tenant login page only

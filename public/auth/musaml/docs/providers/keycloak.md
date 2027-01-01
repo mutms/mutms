@@ -1,36 +1,84 @@
 # Keycloak
 
-Class `auth_musaml\local\provider\keycloak`, verified against Keycloak 26.4.
+Log in to Moodle with accounts from [Keycloak](https://www.keycloak.org/). Tested with
+Keycloak 26.8.
 
-Metadata URL: `https://<host>/realms/<realm>/protocol/saml/descriptor`
+Start with **Prepare Moodle** in [Setting up an identity provider](README.md), then come
+back here.
 
-## What the class does
+## In the Keycloak admin console
 
-- Detects a realm from the entity ID `.../realms/<name>` or an SSO URL containing `/protocol/saml`.
-- Uses the NameID as the user id, Keycloak has no permanent id attribute.
-- Requests the persistent NameID format, see below.
-- Allows repeated attribute names, see below.
+Choose the realm of your users first.
+
+### 1. Import the client
+
+1. On the Moodle **Identity providers** page, press **Download** next to **Service
+   provider metadata** and keep the file.
+2. Go to **Clients** and press **Import client**.
+3. Choose the file from step 1 as **Resource file** and press **Save**.
+
+### 2. Add the attribute mappers
+
+Keycloak sends no attributes until you add mappers.
+
+1. Open the new client, go to the **Client scopes** tab and open the scope ending in
+   `-dedicated`.
+2. Add four mappers with **Add mapper > By configuration > User Property**:
+
+   | Name and SAML Attribute Name | Property    |
+   |------------------------------|-------------|
+   | `username`                   | `username`  |
+   | `email`                      | `email`     |
+   | `firstName`                  | `firstName` |
+   | `lastName`                   | `lastName`  |
+
+   Set **SAML Attribute NameFormat** to **Basic**.
+
+### 3. Encryption
+
+Keycloak encrypts what it sends to Moodle, but its default method is one Moodle cannot
+read. On the **Settings** tab of the client, under **Signature and Encryption**, set:
+
+- **Key transport algorithm**: **RSA-OAEP-MGF1P**
+- **Digest method for RSA-OAEP**: **SHA-256**
+
+Press **Save**. Turning **Encrypt assertions** off on the **Keys** tab works too.
+
+### 4. Copy the metadata URL
+
+```
+https://<keycloak>/realms/<realm>/protocol/saml/descriptor
+```
+
+It is also under **Realm settings > General > Endpoints > SAML 2.0 Identity Provider
+Metadata**.
+
+Continue with **Add the identity provider to Moodle** in
+[Setting up an identity provider](README.md) and paste this URL.
+
+## Good to know
+
+- **Keep "Force name ID format" off** in the client settings. Moodle asks Keycloak for a
+  permanent ID instead of the username, which people can change.
+- **Roles.** Every realm sends the roles of a user as `Role` attributes. Moodle accepts
+  them, you can also remove the `role_list` scope from the client.
+- **Single logout** works in both directions.
+
+More in the Keycloak documentation:
+[Creating a SAML client](https://www.keycloak.org/docs/latest/server_admin/#_client-saml-configuration).
+
+## For developers
+
+Class `auth_musaml\local\provider\keycloak`:
+
+- Detects a realm from the entity ID `.../realms/<name>` or an SSO URL containing
+  `/protocol/saml`.
+- Uses the NameID as the user id and requests the persistent format, which makes Keycloak
+  send an opaque `G-...` identifier instead of the username.
+- Turns on `allowRepeatAttributeName`, the built-in `role_list` client scope sends one
+  `Role` attribute per role and php-saml rejects repeated names otherwise.
 - Prefills `username`, `email`, `firstName` and `lastName` mappings.
-
-## In Keycloak
-
-1. Create a client from the service provider metadata URL, Clients, Import client.
-2. Add protocol mappers for `username`, `email`, `firstName` and `lastName`,
-   Keycloak sends no attributes without them.
-3. Set Encryption to off, or set the algorithms as described below.
-
-## Quirks
-
-**NameID is the username by default.** A username can be renamed and reused, so the
-class asks for the persistent format, which makes Keycloak send an opaque `G-...`
-identifier. Leave "Force name ID format" off in the client so the request is honoured.
-
-**Every realm sends roles.** The built in `role_list` client scope sends one attribute
-named `Role` per role. php-saml rejects repeated attribute names, so the class turns
-that check off for Keycloak. Removing the scope from the client works too.
-
-**Encryption defaults are unreadable.** With an encryption certificate in the service
-provider metadata, Keycloak encrypts assertions with RSA-OAEP and SHA-256, which
-neither php-saml nor SimpleSAMLphp can decrypt. Either turn client encryption off, or
-set the client to `rsa-oaep-mgf1p`, digest `SHA-1` and mask generation `MGF1-SHA1`.
-auth_saml2 fails the same way, this is not specific to this plugin.
+- Keycloak's default RSA-OAEP declares its mask generation function in an XML Encryption
+  1.1 element the php-saml schemas do not know, the response fails validation against
+  `saml-schema-protocol-2.0.xsd`. `rsa-oaep-mgf1p` needs no such element. The fix is
+  proposed upstream in [php-saml#690](https://github.com/SAML-Toolkits/php-saml/pull/690).

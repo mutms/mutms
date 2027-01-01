@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shibboleth IdP 5.3 identity provider metadata in the shape the installer writes, for
+     idp.example.org, with two signing certificates as during a key rollover. The
+     certificates are self signed ones expiring in 2046. -->
+<md:EntityDescriptor entityID="https://idp.example.org/idp/shibboleth" xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" xmlns:mdui="urn:oasis:names:tc:SAML:metadata:ui" xmlns:shibmd="urn:mace:shibboleth:metadata:1.0" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+    <md:IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+        <md:Extensions>
+            <shibmd:Scope regexp="false">example.org</shibmd:Scope>
+            <mdui:UIInfo>
+                <mdui:DisplayName xml:lang="en">Example University</mdui:DisplayName>
+                <mdui:Description xml:lang="en">Login service of Example University</mdui:Description>
+            </mdui:UIInfo>
+        </md:Extensions>
+        <md:KeyDescriptor use="signing">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>
+MIIDFTCCAf2gAwIBAgIUU7xPhXJA0KZuzK4a9r0bqDFmULowDQYJKoZIhvcNAQEL
+BQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE3MDcxNloX
+DTQ2MTIyNzE3MDcxNlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjAN
+BgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtg9s5rICR4q4L8IxjfsYuapeHSfV
+AXbVgl6gg4Y1UnnofHtVH7BfKuUZJO9il/YoDCLUWNsCQLexfcBrBV/Y4OK0ZQXi
+mz9qQ5lIk45YZbn+e9/pfO4BSVJfKV0cll85UVopx+fJcF8G4MbpFe4jQdy5IB9I
+mI2qSJmp48G0LzQ2FLqWFnBwVA8jbrfJBm0+tWFOPM9fjTTVK5HmZLwCnsV2V1b/
+vR0xZuplkNG6kqRhmD5DcRgSFId0OJTdI0nQweq9xkl670FXIFNDeIqfFCdIfEbW
+Ywi7rDlEfynq/LtU+xzmKRNY5lg7F73yC0jJwc2/AgEHyM+2iy0CzACVPwIDAQAB
+o1MwUTAdBgNVHQ4EFgQU6ij7Req5CkvPvZljsVFnSh8wLqUwHwYDVR0jBBgwFoAU
+6ij7Req5CkvPvZljsVFnSh8wLqUwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0B
+AQsFAAOCAQEAdXCW6ZDumRCDUl4xp5pxWVdWy/OQE2qBhYF/tzZ9geiNhtY48686
+7PlmYK+tkighGCS0wqTkzC/+WbamPgQULTsn6PQmDKouXcZ6hZHMS8okrEc3mfLD
+4485ehydUjJbiEWYbBBnKIXLTDRZ+0Hm4vif6rx2nr1s0kJ4fXMAxtFJQjlvH7SE
+33gpSts3pl7jonnMb29t9VxBo9sVekjIbEF6DaTljACBKQ27qZvzdqndoOIpJwaD
+57cyC1QV1Hxvtz9nKrAzKbX4W9cPNaan19+2Njea0c4TX4ulTuWz/RenjHNiqOnK
+tma9Ep+zpxL2vxq7LuBMoJR9j9Gj7ZpzIA==
+                    </ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:KeyDescriptor use="signing">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>
+MIIDFTCCAf2gAwIBAgIUA4fix3ZVoQwCTBlJBLlKEQ5ujPAwDQYJKoZIhvcNAQEL
+BQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE3MDcxNloX
+DTQ2MTIyNzE3MDcxNlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjAN
+BgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzozqhBL6LqvhKA0m+zd19k7G44i+
+GQA2nlSIzpwp3Swi20hyp0Y2rf8Owu/dDWE6h1XdxLa7JTzA7MSZ2vOrWkn9qSh3
+YiHKY3OGnk1xfHJau+2GwG1M8KPr4VifHHz65EoLsXVDho71pIuGs4iBwSdNbn4e
+GGhwsIYPddLGMwADB+QOE7qFjfntc9CEFkAGRcL5RctMy6RDmmdhVFht8N9WEWYF
+kqQOcx9iLPMINCQWlYclipkIBoIWJfbkpy7YTfO2OyteqXTFf8GQKagDjegWogAB
+8TEmCkGqVgmrrNvZJpyFoU/0n2+mn9DSb/iy/xt3euWGN5SFpwn/LC3gGQIDAQAB
+o1MwUTAdBgNVHQ4EFgQUjXP2/LgYddK8J8oL26GKK0SCBZowHwYDVR0jBBgwFoAU
+jXP2/LgYddK8J8oL26GKK0SCBZowDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0B
+AQsFAAOCAQEAu+SL7jqJwy5VbVRKl+xFhXTm3pTX+mxxiQcW7PNM6c3Dssm8tAwU
+tYc8BaeGJ4RpK9vp5LSELLSOGK7GYwT3pWLdXE6sVFyC7Xr2DojYSOIdglrRTS2n
+qvb/5kYahRUyJvj3msxdPDZyX7F94RENgLLnTrHTG7c2rvIOwvrxiQbExmjqf6CK
+kC9FPVTSJ67Svr9z/MyIaVgmi47XRhssCY9xiSBF7wW3CswjSXkMV+RHdieDxEGr
+xVtworRGDMv2dtu0C+tdioIXO1GOjqWw8SOypArMoCISwAHOs+UGmeXit4MpwijE
+DsqmjFoyufMd555ytPaWcuEXbcjH3mwxfQ==
+                    </ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:KeyDescriptor use="encryption">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>
+MIIDFTCCAf2gAwIBAgIUGwf8YJdsaiCQe35+xfBACn5mfREwDQYJKoZIhvcNAQEL
+BQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE3MDcxNloX
+DTQ2MTIyNzE3MDcxNlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjAN
+BgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhTg9Ar66IhqXfKkW3llIH+0vDqRj
+LVwnBVd4NYBm2OKD8a8AkpSbD/XBrvAQMrMw/w7VBKm2tc3IX9/eKHNRubxggtFt
+GyNzPVJDvX7IQQHs5l7cYLya7booDfMYuwF1iuy45SWOKESClt0m/ym8qJAi/s1Z
+H0epOyT0Xzz9DTrTgqrYaamqGYO3Ox6xQRrqxJjHu8pQjyXrMG0JsYppJddvjtev
+Nd2nb4Epr3hz9DA4hf4tE84LBVvoa3vGpaa2BiWONg2diphV7ZHeKt4ELI5MUAkJ
+m6w2AVImH4UzZ1l6IrM6cS+nck93hVgEakU77Y+5yW/xqqFVj6XaI1r8nQIDAQAB
+o1MwUTAdBgNVHQ4EFgQU9D6E+O8r+yMonv0HjH0r8RkrTRowHwYDVR0jBBgwFoAU
+9D6E+O8r+yMonv0HjH0r8RkrTRowDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0B
+AQsFAAOCAQEAdheb+VSV1wOAtjP5UeHMPsTb3gIR3UISt/qKgwiXclMOSQTONGfS
+vSnEmZaCprgaBAKwuTZGTfamlIAwiAtr6kSRq2qzWslourrj9ntf4j2ArcNrA+sG
+5Ul+iA00u0nxMhR2cxrp3It1mEvCSRAFLReQMqT0LU7rOKs6XlMN0Z5XX/vPWZl1
+h6ZNu5smhVZst5kTgizuLY05C0tC8bw4eYlb68OWRSA2XlKASZkHqth3PQ1Glh8m
+MJlwL3V1YAnsMuSY8P4E85keopOR26RCdGoHlkD+H8U8A8TrVQvaLpcmaG3Odg91
+spGlW7oC8YzoSjWWJySDYZ8yU2aH2BnEuw==
+                    </ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/idp/profile/SAML2/Redirect/SLO" />
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.example.org/idp/profile/SAML2/POST/SLO" />
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST-SimpleSign" Location="https://idp.example.org/idp/profile/SAML2/POST-SimpleSign/SSO" />
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/idp/profile/SAML2/Redirect/SSO" />
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.example.org/idp/profile/SAML2/POST/SSO" />
+    </md:IDPSSODescriptor>
+</md:EntityDescriptor>

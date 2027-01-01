@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Authgear identity provider metadata of the service provider "moodle", with the host
+     replaced by authgear.example.com and the certificate replaced by a self signed one
+     expiring in 2046. The attributes are the ones docs/providers/authgear.md asks for.
+     Tests against a live Authgear use TEST_AUTH_MUSAML_AUTHGEAR_URL instead. -->
+<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://authgear.example.com">
+  <IDPSSODescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <KeyDescriptor use="signing">
+      <KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#">
+        <X509Data xmlns="http://www.w3.org/2000/09/xmldsig#">
+          <X509Certificate xmlns="http://www.w3.org/2000/09/xmldsig#">MIIDLzCCAhegAwIBAgIUMsZzjZQEMfUs2+fhz+iZJVu5ygswDQYJKoZIhvcNAQELBQAwJzElMCMGA1UEAwwcaHR0cHM6Ly9hdXRoZ2Vhci5leGFtcGxlLmNvbTAeFw0yNzAxMDExNDA5NTBaFw00NjEyMjcxNDA5NTBaMCcxJTAjBgNVBAMMHGh0dHBzOi8vYXV0aGdlYXIuZXhhbXBsZS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCPwfx5H7gDUlIobR9a+tcf3PdE/8hzBxZTVAX/mMzraUum0x1/+kT4aPILvlj9yDZJvMqMfweV9rPZ/bp2SjiYxHuwh/fY9yZ5tKlWEvCQ7W1GDvtMEAZX7l9S9hrVpipJe9wy2DdNuKCGMSeUpuPLyrMNH2mOYTBmZTGXeOxEjLoM+yUgx0EEtokWyDqJss2vxA8p3/Tjt4IN3EYVFM/V+E+sa9mcIeHb+t/B1TKZMt3FPkrzkPdK5SKA1AUwLJFBTA/AKbJiEUBWQntxCpnWSIaGjL+U5uoXsPBGHTYDYKksV3I0dLlg4Zj9y7L1C5UKhiVlR/iPYyAy42xgcL8vAgMBAAGjUzBRMB0GA1UdDgQWBBQ+WzFXHevSlKAvXMrGfz8a5ujioTAfBgNVHSMEGDAWgBQ+WzFXHevSlKAvXMrGfz8a5ujioTAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQBwc/HjnysYblDTZb+19UO8Qi2Mh4dK2pi9oJClplo8Y36lFWQhKT8Zl9c6N0aCaxtlU8h02+A3EP8+dnwu58MS8Gzp4uRn7BxtgNxN4mxGk2ztW4Du5po+KRZG6PuCJMPq7nRRB/QDDdZNrnvFn5rq0ICSsMqWwSb4ZmmrsqzoqPYE/sfgn9GY1bpoIJTaKi1GoqenFQ+mHx0kaNNrhiPr/YJNqWO6pfn3zBSsPXmkQ5OubKijNaeQ00LQT/pyjt1KQSJhsv4GNRQktd1CodUPwBb3Qjc+y2r1WvKaUHqEhBTWG8gCKTZDnM2FZo+PW6t6iMUwfwQ8aF1cy1+I0OTQ</X509Certificate>
+        </X509Data>
+      </KeyInfo>
+    </KeyDescriptor>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://authgear.example.com/saml2/logout/moodle"></SingleLogoutService>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://authgear.example.com/saml2/logout/moodle"></SingleLogoutService>
+    <NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</NameIDFormat>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://authgear.example.com/saml2/login/moodle"></SingleSignOnService>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://authgear.example.com/saml2/login/moodle"></SingleSignOnService>
+    <Attribute FriendlyName="" Name="username" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"></Attribute>
+    <Attribute FriendlyName="" Name="email" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"></Attribute>
+    <Attribute FriendlyName="" Name="firstName" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"></Attribute>
+    <Attribute FriendlyName="" Name="lastName" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:basic"></Attribute>
+  </IDPSSODescriptor>
+</EntityDescriptor>

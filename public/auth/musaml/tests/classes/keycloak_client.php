@@ -102,10 +102,11 @@ final class keycloak_client {
         $client['attributes'] = array_merge($client['attributes'] ?? [], [
             // A persistent name ID survives a rename, which is what a user mapping needs.
             'saml_name_id_format' => 'persistent',
-            // Keycloak defaults to RSA-OAEP with SHA-256, which php-saml cannot decrypt.
+            // Keycloak's default RSA-OAEP declares its MGF in an XML Encryption 1.1 element
+            // that the php-saml schemas reject, rsa-oaep-mgf1p with SHA-256 needs none.
+            // Drop this once https://github.com/SAML-Toolkits/php-saml/pull/690 is released.
             'saml.encryption.keyAlgorithm' => 'http://www.w3.org/2001/04/xmlenc#rsa-oaep-mgf1p',
-            'saml.encryption.digestMethod' => 'http://www.w3.org/2000/09/xmldsig#sha1',
-            'saml.encryption.maskGenerationFunction' => 'http://www.w3.org/2009/xmlenc11#mgf1sha1',
+            'saml.encryption.digestMethod' => 'http://www.w3.org/2001/04/xmlenc#sha256',
         ]);
 
         $existing = self::call('GET', "/admin/realms/$realm/clients?clientId=" . rawurlencode($client['clientId']));

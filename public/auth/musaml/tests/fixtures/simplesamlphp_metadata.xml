@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SimpleSAMLphp 2.5.6 identity provider metadata, with the host replaced by idp.example.org
+     and the certificate replaced by a self signed one expiring in 2046. -->
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" xmlns:shibmd="urn:mace:shibboleth:metadata:1.0" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" entityID="https://idp.example.org/simplesaml/module.php/saml/idp/metadata">
+  <md:IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol" errorURL="https://idp.example.org/simplesaml/module.php/core/error/ERRORURL_CODE?ts=ERRORURL_TS&amp;rp=ERRORURL_RP&amp;tid=ERRORURL_TID&amp;ctx=ERRORURL_CTX">
+    <md:Extensions>
+      <shibmd:Scope xmlns:shibmd="urn:mace:shibboleth:metadata:1.0" regexp="false">example.org</shibmd:Scope>
+    </md:Extensions>
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>MIIDFTCCAf2gAwIBAgIUU7xPhXJA0KZuzK4a9r0bqDFmULowDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE3MDcxNloXDTQ2MTIyNzE3MDcxNlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtg9s5rICR4q4L8IxjfsYuapeHSfVAXbVgl6gg4Y1UnnofHtVH7BfKuUZJO9il/YoDCLUWNsCQLexfcBrBV/Y4OK0ZQXimz9qQ5lIk45YZbn+e9/pfO4BSVJfKV0cll85UVopx+fJcF8G4MbpFe4jQdy5IB9ImI2qSJmp48G0LzQ2FLqWFnBwVA8jbrfJBm0+tWFOPM9fjTTVK5HmZLwCnsV2V1b/vR0xZuplkNG6kqRhmD5DcRgSFId0OJTdI0nQweq9xkl670FXIFNDeIqfFCdIfEbWYwi7rDlEfynq/LtU+xzmKRNY5lg7F73yC0jJwc2/AgEHyM+2iy0CzACVPwIDAQABo1MwUTAdBgNVHQ4EFgQU6ij7Req5CkvPvZljsVFnSh8wLqUwHwYDVR0jBBgwFoAU6ij7Req5CkvPvZljsVFnSh8wLqUwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAdXCW6ZDumRCDUl4xp5pxWVdWy/OQE2qBhYF/tzZ9geiNhtY486867PlmYK+tkighGCS0wqTkzC/+WbamPgQULTsn6PQmDKouXcZ6hZHMS8okrEc3mfLD4485ehydUjJbiEWYbBBnKIXLTDRZ+0Hm4vif6rx2nr1s0kJ4fXMAxtFJQjlvH7SE33gpSts3pl7jonnMb29t9VxBo9sVekjIbEF6DaTljACBKQ27qZvzdqndoOIpJwaD57cyC1QV1Hxvtz9nKrAzKbX4W9cPNaan19+2Njea0c4TX4ulTuWz/RenjHNiqOnKtma9Ep+zpxL2vxq7LuBMoJR9j9Gj7ZpzIA==</ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:KeyDescriptor use="encryption">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:X509Data>
+          <ds:X509Certificate>MIIDFTCCAf2gAwIBAgIUU7xPhXJA0KZuzK4a9r0bqDFmULowDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE3MDcxNloXDTQ2MTIyNzE3MDcxNlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtg9s5rICR4q4L8IxjfsYuapeHSfVAXbVgl6gg4Y1UnnofHtVH7BfKuUZJO9il/YoDCLUWNsCQLexfcBrBV/Y4OK0ZQXimz9qQ5lIk45YZbn+e9/pfO4BSVJfKV0cll85UVopx+fJcF8G4MbpFe4jQdy5IB9ImI2qSJmp48G0LzQ2FLqWFnBwVA8jbrfJBm0+tWFOPM9fjTTVK5HmZLwCnsV2V1b/vR0xZuplkNG6kqRhmD5DcRgSFId0OJTdI0nQweq9xkl670FXIFNDeIqfFCdIfEbWYwi7rDlEfynq/LtU+xzmKRNY5lg7F73yC0jJwc2/AgEHyM+2iy0CzACVPwIDAQABo1MwUTAdBgNVHQ4EFgQU6ij7Req5CkvPvZljsVFnSh8wLqUwHwYDVR0jBBgwFoAU6ij7Req5CkvPvZljsVFnSh8wLqUwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAdXCW6ZDumRCDUl4xp5pxWVdWy/OQE2qBhYF/tzZ9geiNhtY486867PlmYK+tkighGCS0wqTkzC/+WbamPgQULTsn6PQmDKouXcZ6hZHMS8okrEc3mfLD4485ehydUjJbiEWYbBBnKIXLTDRZ+0Hm4vif6rx2nr1s0kJ4fXMAxtFJQjlvH7SE33gpSts3pl7jonnMb29t9VxBo9sVekjIbEF6DaTljACBKQ27qZvzdqndoOIpJwaD57cyC1QV1Hxvtz9nKrAzKbX4W9cPNaan19+2Njea0c4TX4ulTuWz/RenjHNiqOnKtma9Ep+zpxL2vxq7LuBMoJR9j9Gj7ZpzIA==</ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/simplesaml/module.php/saml/idp/singleLogout"/>
+    <md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</md:NameIDFormat>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/simplesaml/module.php/saml/idp/singleSignOnService"/>
+  </md:IDPSSODescriptor>
+  <md:ContactPerson contactType="technical">
+    <md:GivenName>Support</md:GivenName>
+    <md:EmailAddress>mailto:support@example.org</md:EmailAddress>
+  </md:ContactPerson>
+</md:EntityDescriptor>

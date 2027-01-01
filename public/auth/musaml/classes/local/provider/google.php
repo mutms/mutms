@@ -27,9 +27,6 @@ use stdClass;
  * Google sends the primary email address as NameID and offers no single logout,
  * so logging out of this site does not end the Google session.
  *
- * NOTE: defaults are based on the Google Workspace documentation, they still need to
- * be verified against a real domain.
- *
  * @package    auth_musaml
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

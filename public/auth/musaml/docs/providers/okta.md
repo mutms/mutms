@@ -1,64 +1,90 @@
 # Okta
 
-Class `auth_musaml\local\provider\okta`, verified against an Okta Integrator free org.
+Log in to Moodle with [Okta](https://www.okta.com/) accounts. Tested with an Okta
+Integrator free org.
 
-Metadata URL: the **Identity Provider metadata** link on the app's Sign On tab,
+Start with **Prepare Moodle** in [Setting up an identity provider](README.md), then come
+back here.
+
+## In the Okta Admin Console
+
+### 1. Create the app integration
+
+1. Go to **Applications > Applications** and press **Create App Integration**.
+2. Choose **SAML 2.0** and press **Next**.
+3. Give it a name, for example `Moodle`, and press **Next**.
+4. Fill in the values from the Moodle **Identity providers** page:
+   - **Single sign-on URL**: `https://<moodle>/auth/musaml/endpoints/acs.php`, and tick
+     **Use this for Recipient URL and Destination URL**
+   - **Audience URI (SP Entity ID)**: `https://<moodle>/auth/musaml/metadata.php`
+   - **Default RelayState**: leave empty
+   - **Name ID format**: EmailAddress
+   - **Application username**: Okta username
+5. Finish the wizard.
+
+### 2. Add the attribute statements
+
+On the **Sign On** tab add these attribute statements. Without them Okta sends no names
+or email addresses, and nobody can log in.
+
+| Name        | Value                     |
+|-------------|---------------------------|
+| `id`        | `user.id`                 |
+| `login`     | `user.profile.login`      |
+| `email`     | `user.profile.email`      |
+| `firstName` | `user.profile.firstName`  |
+| `lastName`  | `user.profile.lastName`   |
+
+### 3. Assign people
+
+On the **Assignments** tab assign the app to the people or groups who should use Moodle.
+
+### 4. Turn on logout
+
+1. On the **General** tab edit the SAML settings and press **Show Advanced Settings**.
+2. **Signature Certificate**: upload the file from **Download certificate** on the Moodle
+   **Identity providers** page.
+3. Tick **Allow application to initiate Single Logout**.
+4. **Single Logout URL**: `https://<moodle>/auth/musaml/endpoints/sls.php`
+5. **SP Issuer**: `https://<moodle>/auth/musaml/metadata.php`
+6. Save.
+
+### 5. Copy the metadata URL
+
+On the **Sign On** tab copy the **Identity Provider metadata** link. It looks like
 `https://<org>.okta.com/app/<id>/sso/saml/metadata`.
 
-## In Okta
+Continue with **Add the identity provider to Moodle** in
+[Setting up an identity provider](README.md) and paste this URL.
 
-Applications, Create App Integration, **SAML 2.0**.
+## Good to know
 
-1. General, from the **Identity providers** page of this plugin:
-   - Single sign-on URL: `https://<site>/auth/musaml/endpoints/acs.php`,
-     tick "Use this for Recipient URL and Destination URL"
-   - Audience URI: `https://<site>/auth/musaml/metadata.php`
-   - Default RelayState: empty, logins must start at Moodle
-   - Name ID format: EmailAddress, Application username: Okta username
-2. Sign On tab, Attribute statements. Newer orgs keep them here, not in the SAML
-   settings of the General tab, without them Okta sends the NameID only:
+- **"User is not assigned to this application".** The person is missing on the
+  **Assignments** tab, see step 3.
+- **"Did not send exactly one value of the user ID attribute".** The `id` attribute
+  statement from step 2 is missing.
+- **Logout leaves people logged in to Okta.** The **SP Issuer** from step 4 is empty. It
+  looks optional, but Okta refuses logout without it.
+- **New Moodle certificate.** After **Generate certificate** in Moodle, upload the new
+  certificate to Okta again, as in step 4.
+- **Free orgs and the Okta Verify app.** To use another authenticator app, first enable
+  Google Authenticator for the whole org under **Security > Authenticators**, then set it
+  up on your own account.
 
-   | Name        | Expression                |
-   |-------------|---------------------------|
-   | `id`        | `user.id`                 |
-   | `login`     | `user.profile.login`      |
-   | `email`     | `user.profile.email`      |
-   | `firstName` | `user.profile.firstName`  |
-   | `lastName`  | `user.profile.lastName`   |
+More in the Okta documentation:
+[Create SAML app integrations](https://help.okta.com/oie/en-us/content/topics/apps/apps_app_integration_wizard_saml.htm).
 
-3. Assignments, assign the app to the people who may use it, before the first login.
-   Without this Okta answers "User is not assigned to this application" and never
-   returns to Moodle.
-4. Single logout, General tab, edit the SAML settings, Show Advanced Settings:
-   - Signature Certificate: upload the file from "Download certificate" on the
-     **Identity providers** page, Okta verifies logout requests with it
-   - tick "Allow application to initiate Single Logout"
-   - Single Logout URL: `https://<site>/auth/musaml/endpoints/sls.php`
-   - SP Issuer: the entity ID, `https://<site>/auth/musaml/metadata.php`
+## For developers
 
-   The upload has to be repeated after the service provider certificate is regenerated.
-5. Sign On tab, copy the Identity Provider metadata URL.
-
-## What the class does
+Class `auth_musaml\local\provider\okta`:
 
 - Detects Okta from the entity ID `http://www.okta.com/...` or an `okta.com` SSO URL.
-- Uses the `id` attribute as the user id, see below.
+- Maps users on the `id` attribute, the internal record id such as
+  `00u17ugqi3hY9nqOC698`. The NameID is the application username, normally the email
+  address, which people change.
 - Prefills `login`, `email`, `firstName` and `lastName` mappings.
-
-## Quirks
-
-**The NameID is not permanent.** Okta sends the application username, normally the email
-address, which people change. The `id` attribute statement carries the internal record
-id, such as `00u17ugqi3hY9nqOC698`, and never changes, so the class maps users on that.
-Without that attribute statement every login fails with "did not send exactly one value
-of the user ID attribute".
-
-**Single logout fails without the SP Issuer.** The field is optional in the form, but
-when it is empty Okta answers every logout request with `AuthnFailed` and keeps its own
-session, while Moodle still ends the local one. Okta sends the logout response with the
-HTTP-POST binding, whatever the service provider metadata asks for.
-
-**Free orgs insist on the Okta Verify app.** To use a normal TOTP application, first
-enable Google Authenticator for the whole org under Security, Authenticators, then
-enrol it on your own account. The order matters, the personal setup page offers only
-what the org allows.
+- Newer orgs keep attribute statements on the Sign On tab, not in the SAML settings of
+  the General tab.
+- Without the SP Issuer Okta answers every logout request with `AuthnFailed` and keeps
+  its session, while Moodle still ends the local one. Okta sends the logout response with
+  the HTTP-POST binding, whatever the service provider metadata asks for.

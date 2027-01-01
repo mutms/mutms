@@ -37,12 +37,41 @@
  * @author    Robert Richards <rrichards@cdatazone.org>
  * @copyright 2007-2026 Robert Richards <rrichards@cdatazone.org>
  * @license   http://www.opensource.org/licenses/bsd-license.php  BSD License
- * @version   4.0.0
+ * @version   5.0.0
  */
 
-require __DIR__ . '/vendor/autoload.php';
+// Make sure phpseclib can be autoloaded. Skip Composer when the active
+// autoloaders already resolve phpseclib (for example the application loaded
+// vendor/autoload.php). Otherwise use the package's own vendor/ directory (a git
+// clone) or, when installed as a dependency (<vendor-dir>/robrichards/xmlseclibs),
+// the dependent project's autoloader.
+if (!class_exists('phpseclib3\\Crypt\\RSA')) {
+    $xmlseclibs_autoload = null;
+    foreach ([__DIR__ . '/vendor/autoload.php', dirname(__DIR__, 2) . '/autoload.php'] as $xmlseclibs_candidate) {
+        if (is_file($xmlseclibs_candidate)) {
+            $xmlseclibs_autoload = $xmlseclibs_candidate;
+            break;
+        }
+    }
+    if ($xmlseclibs_autoload === null) {
+        throw new RuntimeException(
+            'xmlseclibs: Composer autoloader not found. Run "composer install" or load vendor/autoload.php before including xmlseclibs.php.'
+        );
+    }
+    require_once $xmlseclibs_autoload;
+    unset($xmlseclibs_autoload, $xmlseclibs_candidate);
+}
 $xmlseclibs_srcdir = dirname(__FILE__) . '/src/';
-require $xmlseclibs_srcdir . '/XMLSecurityKey.php';
-require $xmlseclibs_srcdir . '/XMLSecurityDSig.php';
-require $xmlseclibs_srcdir . '/XMLSecEnc.php';
-require $xmlseclibs_srcdir . '/Utils/XPath.php';
+// The internal helpers are loaded here too, so the package works from a plain
+// copy of this directory when the application's autoloader has no mapping for
+// the RobRichards\XMLSecLibs namespace.
+if (!class_exists('RobRichards\\XMLSecLibs\\Internal\\KeyIntegerSize', false)) {
+    require_once $xmlseclibs_srcdir . '/Internal/KeyIntegerSize.php';
+}
+if (!class_exists('RobRichards\\XMLSecLibs\\Internal\\KeyTransportAlgorithms', false)) {
+    require_once $xmlseclibs_srcdir . '/Internal/KeyTransportAlgorithms.php';
+}
+require_once $xmlseclibs_srcdir . '/XMLSecurityKey.php';
+require_once $xmlseclibs_srcdir . '/XMLSecurityDSig.php';
+require_once $xmlseclibs_srcdir . '/XMLSecEnc.php';
+require_once $xmlseclibs_srcdir . '/Utils/XPath.php';

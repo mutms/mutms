@@ -1,0 +1,55 @@
+<?php
+// This file is part of MuTMS suite of plugins for Moodle™ LMS.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+// phpcs:disable moodle.Files.BoilerplateComment.CommentEndedTooSoon
+
+namespace auth_musaml\local\provider;
+
+use auth_musaml\local\attribute;
+
+/**
+ * LemonLDAP::NG acting as a SAML2 identity provider, common in French universities and
+ * public administration.
+ *
+ * The portal sends the session variables chosen as exported attributes for each service
+ * provider, a documented setup names them with the urn:oid names used by Shibboleth, so
+ * the defaults are the same.
+ *
+ * @package    auth_musaml
+ * @copyright  2027 Petr Skoda
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class lemonldap extends base {
+    #[\Override]
+    public static function detect(array $metadata): bool {
+        // The portal path of the SAML issuer is fixed, the host is not.
+        return (bool)preg_match('#^https://[^/]+/saml/singleSignOn$#', $metadata['ssourl'] ?? '');
+    }
+
+    #[\Override]
+    public static function get_form_defaults(array $metadata): array {
+        $defaults = parent::get_form_defaults($metadata);
+        // The NameID is transient by default, subject-id is the permanent id.
+        $defaults['mapattr'] = shibboleth::SUBJECTID;
+        $defaults['attributes'] = [
+            [shibboleth::EPPN, 'username', attribute::SYNC_ONCREATE, 1],
+            [shibboleth::MAIL, 'email', attribute::SYNC_ONLOGIN, 0],
+            [shibboleth::GIVENNAME, 'firstname', attribute::SYNC_ONLOGIN, 0],
+            [shibboleth::SURNAME, 'lastname', attribute::SYNC_ONLOGIN, 0],
+        ];
+        return $defaults;
+    }
+}
