@@ -1,67 +1,79 @@
 # Google Workspace
 
-Class `auth_musaml\local\provider\google`, verified against a real Workspace domain.
+Log in to Moodle with Google Workspace accounts. Tested with a real Workspace domain.
 
-Google publishes no metadata URL, the admin console offers a file. Paste its content
-into the **Metadata URL or XML** box when adding the identity provider.
+Start with **Prepare Moodle** in [Setting up an identity provider](README.md), then come
+back here.
 
-## In Google
+## In the Google Admin console
 
-Admin console, Apps, Web and mobile apps, Add app, **Add custom SAML app**.
+### 1. Add the app
 
-1. Name the app, then download the metadata file on the next screen.
-2. Service provider details, from the **Service provider** page of this plugin:
-   - ACS URL: `https://<site>/auth/musaml/endpoints/acs.php`
-   - Entity ID: `https://<site>/auth/musaml/metadata.php`
-   - Start URL: leave empty, logins must start at Moodle.
-   - Name ID format: **EMAIL**
-   - Name ID: **Basic Information > Primary email**
-3. Attribute mapping, the names this plugin expects:
+1. Go to **Apps > Web and mobile apps**, press **Add app** and choose **Add custom SAML
+   app**.
+2. Give the app a name, for example `Moodle`, and press **Continue**.
+3. Press **Download metadata** and keep the file, Moodle needs it at the end. Press
+   **Continue**.
 
-   | Google field                      | App attribute |
-   |-----------------------------------|---------------|
-   | Basic Information > Primary email | `email`       |
-   | Basic Information > First name    | `first_name`  |
-   | Basic Information > Last name     | `last_name`   |
+### 2. Service provider details
 
-4. Turn the app **on** for everyone, or for the organisational units that should use it.
+Copy the values from the Moodle **Identity providers** page:
+
+- **ACS URL**: the **Assertion consumer service URL**,
+  `https://<your site>/auth/musaml/endpoints/acs.php`
+- **Entity ID**: the **Entity ID**, `https://<your site>/auth/musaml/metadata.php`
+- **Start URL**: leave empty, logins must start at Moodle
+- **Name ID format**: **EMAIL**
+- **Name ID**: **Basic Information > Primary email**
+
+Press **Continue**.
+
+### 3. Attribute mapping
+
+Add three mappings, with exactly these app attribute names:
+
+| Google Directory attributes       | App attributes |
+|-----------------------------------|----------------|
+| Basic Information > Primary email | `email`        |
+| Basic Information > First name    | `first_name`   |
+| Basic Information > Last name     | `last_name`    |
+
+Press **Finish**.
+
+### 4. Turn the app on
+
+Open the app, choose **User access** and turn it **on** for everyone, or for the
+organisational units that should use Moodle.
 
 ## In Moodle
 
-1. Service provider, **Generate certificate**, the values for step 2 above are there.
-2. Identity providers, **Add identity provider**, paste the metadata file content.
-3. The provider is detected as Google Workspace and these mappings are prefilled:
+Continue with **Add the identity provider to Moodle** in
+[Setting up an identity provider](README.md). Google has no metadata URL: open the file
+from step 1 in a text editor and paste its content into **Metadata URL or XML**.
 
-   | IDP attribute | User field | Sync                | Used for mapping |
-   |---------------|------------|---------------------|------------------|
-   | `nameid`      | username   | On account creation | yes              |
-   | `email`       | email      | On every login      | no               |
-   | `first_name`  | firstname  | On every login      | no               |
-   | `last_name`   | lastname   | On every login      | no               |
+## Good to know
 
-4. Run **Test login** from the Attributes tab to see what arrives before mapping users.
+- **People are recognised by their email address.** Google has no permanent user ID.
+  When a Google administrator changes someone's primary email address, Moodle no longer
+  finds their account: the next login fails with "No user is mapped to identity provider
+  account", or creates a second account when accounts are created automatically. Fix it
+  on the **Mapped users** tab: edit the person's row and enter the new address as
+  **Identity provider account ID**.
+- **Usernames become email addresses** for accounts Moodle creates.
+- **No single logout.** Logging out of Moodle does not log people out of Google.
+- **Certificates.** Without a metadata URL Moodle cannot pick up a new Google certificate
+  by itself. Google certificates last five years. Paste a new metadata file in the
+  identity provider settings, or add the new certificate on the **Certificates** tab.
 
-## What the class does
+More in the Google documentation:
+[Set up your own custom SAML app](https://support.google.com/a/answer/6087519).
+
+## For developers
+
+Class `auth_musaml\local\provider\google`:
 
 - Detects Google from the entity ID `https://accounts.google.com/o/saml2...`.
-- Uses the NameID as the user id and requests the email address format, Google
-  rejects anything else.
-- Maps the NameID to the username as well, which is what account creation needs, so
-  usernames become email addresses.
-- Reports no single logout support.
-
-## Quirks
-
-**The user id is an email address.** Google offers no permanent identifier, so when a
-Workspace administrator changes a user's primary address the identity provider account
-id changes too. The next login fails with "No user is mapped to identity provider
-account", or creates a second account when automatic account creation is on.
-
-Fix it on Mapped users: edit the user's row and put the new address in "Identity provider
-account ID". The Moodle account stays as it is.
-
-**No logout service.** Google has none, so a Moodle logout ends the Moodle session only.
-
-**No metadata URL.** Certificates cannot be refreshed automatically. Google certificates
-last five years, and a new file can be pasted on the identity provider settings, or the
-new certificate added on the Certificates tab.
+- Uses the NameID as the user id and requests the email address format, Google rejects
+  anything else.
+- Maps the NameID to the username too, which account creation needs.
+- `supports_slo()` is false, Google has no logout service.

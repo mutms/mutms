@@ -27,9 +27,6 @@ use stdClass;
  * A fresh realm sends no attributes at all, only a persistent NameID, so that is the
  * safe default for the user id. Attribute names depend on the mappers a realm defines.
  *
- * NOTE: defaults are based on the Keycloak documentation, they still need to be
- * verified against a real realm.
- *
  * @package    auth_musaml
  * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

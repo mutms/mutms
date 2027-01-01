@@ -45,14 +45,16 @@ Change these only with the maintainer.
 | `auth.php`                | auth plugin class      | hooks only, decisions live in `classes/local/`          |
 | `login.php`, `endpoints/` | SAML endpoints         | read params, call a helper, redirect                    |
 | `metadata.php`            | SP metadata            | a published document, not an endpoint                   |
+| `index.php`               | entry page             | redirects to the identity providers page                |
 | `management/*.php`        | admin pages            | one purpose each, muform handlers serve dialog and full page (see tool_mulib AGENTS.md) |
 | `classes/local/`          | domain logic           | never decides access                                    |
 | `classes/local/provider/` | product knowledge      | one class per product, no site data                     |
-| `docs/providers/`         | product setup notes    | one page per provider class, quirks and why             |
+| `docs/providers/`         | setup guides           | `README.md` the Moodle side, one page per provider class: steps for site admins, then developer notes |
+| `docs/*.md`               | user documentation     | `comparison.md` with auth_saml2, `preloading.md` accounts before the first login |
 | `classes/output/`         | markup shared by pages | no domain logic, no access decisions                    |
 | `classes/external/`       | web services           | check a capability, never `moodle/site:config`          |
 | `vendor/`                 | php-saml and its deps  | never edit, update with composer                        |
-| `tests/behat/`            | three features         | the Zitadel and Keycloak ones need a real server        |
+| `tests/behat/`            | feature files          | the `*_login` ones need a real identity provider |
 
 ## Rules that are not visible from the structure
 
@@ -74,8 +76,10 @@ Change these only with the maintainer.
 - Every page states its access first: `require_login()`, then `require_capability()`, then
   the page setup. The check is repeated even when `admin_externalpage_setup()` or
   `idp::setup_page()` would enforce it, so a reviewer sees it at the top of the file.
-- A provider class and its page in `docs/providers/` change together, the page says
-  what the class does, what to set in the product, and which quirk each tweak answers.
+- A provider class and its page in `docs/providers/` change together. The page opens with
+  numbered steps for a site administrator in the words of the product UI, then "Good to
+  know" in plain words, then "For developers": what the class does and which quirk each
+  tweak answers. `docs/providers/README.md` holds the Moodle steps every guide links to.
   A fix every site of one product needs belongs in its provider class, not in custom
   library settings.
 - Strings live in `lang/en` and `lang/cs` in alphabetical order; add both. Translations follow
@@ -143,6 +147,35 @@ client and one user in it, so parallel sites never collide. Without the constant
 tests are skipped. The Behat feature is tagged `@auth_musaml_keycloak` and covers a login
 and single logout started on either side, which Keycloak accepts and Zitadel does not.
 
+`tests/classes/authgear_client.php` only reads the metadata of a real Authgear, its service
+providers live in a configuration the tests cannot reach. The site and the user are registered beforehand and four
+`TEST_AUTH_MUSAML_AUTHGEAR_*` constants name them, see `docs/providers/authgear.md`. The
+Behat feature is tagged `@auth_musaml_authgear`.
+
+`tests/classes/authentik_client.php` drives authentik over its API like the Keycloak one:
+every test site gets its own provider and application, with the built-in property mappings
+only, so the name split is tested too. `TEST_AUTH_MUSAML_AUTHENTIK_URL` and `_TOKEN`, Behat
+tag `@auth_musaml_authentik`. `tests/classes/wso2_client.php` does the same over the WSO2
+Identity Server REST API as admin, `TEST_AUTH_MUSAML_WSO2_URL` and `_ADMIN_PASSWORD`, Behat
+tag `@auth_musaml_wso2`. `tests/classes/casdoor_client.php` too, as Casdoor's `built-in/admin`
+with a session cookie, `TEST_AUTH_MUSAML_CASDOOR_URL` and `_ADMIN_PASSWORD`, Behat tag
+`@auth_musaml_casdoor`; Casdoor sends IdP-initiated logout from its server, so like CAS
+there is no IdP-initiated logout scenario.
+
+Shibboleth, SimpleSAMLphp and CAS have no API. Their clients only name the IdP and an
+existing user, `TEST_AUTH_MUSAML_SHIBBOLETH_*`, `TEST_AUTH_MUSAML_SIMPLESAMLPHP_*` and
+`TEST_AUTH_MUSAML_CAS_*`, and the IdP must fetch the metadata of the test site live: every
+scenario regenerates the service provider certificate. The mpd services do that, see the
+provider pages. Behat tags `@auth_musaml_shibboleth`, `@auth_musaml_simplesamlphp` and
+`@auth_musaml_cas`. CAS cannot end the Moodle session from its side, so its feature has no
+IdP-initiated logout scenario. LemonLDAP::NG works the same way, `TEST_AUTH_MUSAML_LEMONLDAP_*`
+and `@auth_musaml_lemonldap`, but its portal keeps a copy of the metadata that is refreshed
+a few seconds late, so the step that adds it waits with a real login over curl
+(`lemonldap_client::wait_for_sp_metadata()`).
+
+A step that adds a test IdP regenerates the service provider certificate before the IdP
+sees the metadata, never after.
+
 ## External libraries
 
 `vendor/composer.json` requires stable php-saml releases, xmlseclibs, phpseclib and the
@@ -161,8 +194,15 @@ paragonie libraries come in as its dependencies. Follow the upgrade steps in
 ## Still to do
 
 - Verify the entra and adfs provider classes against real services and store their
-  metadata in `tests/fixtures/`. Zitadel, Keycloak, Google and Okta are done.
+  metadata in `tests/fixtures/`. Zitadel, Keycloak, Google, Okta, Authgear,
+  authentik, Shibboleth, SimpleSAMLphp, Apereo CAS, LemonLDAP::NG,
+  WSO2 Identity Server and Casdoor are done.
 - Exercise a non-empty username prefix end to end.
+- Check each new php-saml release for
+  [php-saml#690](https://github.com/SAML-Toolkits/php-saml/pull/690), the XML Encryption
+  1.1 schema. Once it is in, drop the RSA-OAEP-MGF1P step from `docs/providers/keycloak.md`
+  and the override from `tests/classes/keycloak_client.php`, then run the Keycloak Behat
+  feature.
 
 ## Do not
 

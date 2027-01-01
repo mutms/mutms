@@ -2,8 +2,9 @@
 
 [![MDL Shield](https://img.shields.io/endpoint?url=https%3A%2F%2Fmdlshield.com%2Fapi%2Fbadge%2Fauth_musaml)](https://mdlshield.com/plugins/auth_musaml) ![Moodle Plugin CI](https://github.com/mutms/moodle-auth_musaml/actions/workflows/moodle-ci.yml/badge.svg) [![camp](https://camp-registry.org/badge/auth_musaml.svg)](https://camp-registry.org/plugin/auth_musaml.html)
 
-Users log in to Moodle through SAML 2.0 identity providers, such as Google Workspace,
-Keycloak, Microsoft Entra ID, Okta or Zitadel.
+Users log in to Moodle through SAML 2.0 identity providers, such as Apereo CAS,
+authentik, Authgear, Casdoor, Google Workspace, Keycloak, LemonLDAP::NG, Microsoft Entra ID,
+Okta, Shibboleth, SimpleSAMLphp, WSO2 Identity Server or Zitadel.
 Part of the [MuTMS suite](https://github.com/mutms) of open source plugins for Moodle™ LMS.
 
 ## Features
@@ -19,7 +20,9 @@ Part of the [MuTMS suite](https://github.com/mutms) of open source plugins for M
 ## Requirements
 
 - Moodle 5.3
-- tool_mulib
+- [Additional tools library plugin](https://github.com/mutms/moodle-tool_mulib)
+- Optional: [Multi-tenancy plugin](https://github.com/mutms/moodle-tool_mutenancy), for
+  identity providers of tenants
 - A site on `https://`
 
 ## Setting up
@@ -35,6 +38,9 @@ Part of the [MuTMS suite](https://github.com/mutms) of open source plugins for M
 5. Check the **Attributes** tab. One attribute must hold the permanent user id.
 6. Use **Test login** to see what the identity provider sends. Nobody is logged in.
 
+The same steps in more detail, with a guide for each product, are in
+[Setting up an identity provider](docs/providers/README.md).
+
 ## Mapping users
 
 A user can be mapped to an identity provider account in four ways:
@@ -48,6 +54,10 @@ A user can be mapped to an identity provider account in four ways:
 A user account that keeps another login method, such as a manual admin account, can also use
 the identity provider. Tick **Other auth allowed** on its mapping.
 
+To enrol people and fill cohorts before their first login, upload the accounts from the
+identity provider first, see
+[Preparing user accounts before the first login](docs/preloading.md).
+
 ## Letting other systems map users
 
 Give a role the `auth/musaml:managemappings` capability. It allows managing user mappings
@@ -56,8 +66,26 @@ services use the same capability.
 
 ## Identity providers
 
-One page per product in [docs/providers](docs/providers), with what the plugin sets
-for it and the quirks to expect. Anything else uses the generic provider.
+Start with [Setting up an identity provider](docs/providers/README.md), the Moodle side is
+the same for every product. Then follow the guide of your product:
+
+- [Active Directory Federation Services](docs/providers/adfs.md)
+- [Apereo CAS](docs/providers/cas.md)
+- [authentik](docs/providers/authentik.md)
+- [Authgear](docs/providers/authgear.md)
+- [Casdoor](docs/providers/casdoor.md)
+- [Google Workspace](docs/providers/google.md)
+- [Keycloak](docs/providers/keycloak.md)
+- [LemonLDAP::NG](docs/providers/lemonldap.md)
+- [Microsoft Entra ID](docs/providers/entra.md)
+- [Okta](docs/providers/okta.md)
+- [Shibboleth](docs/providers/shibboleth.md)
+- [SimpleSAMLphp](docs/providers/simplesamlphp.md)
+- [WSO2 Identity Server](docs/providers/wso2.md)
+- [Zitadel](docs/providers/zitadel.md)
+- [Any other SAML 2.0 identity provider](docs/providers/generic.md)
+
+The plugin recognises these products from their metadata and fills in the usual settings.
 
 ## Good to know
 
@@ -102,12 +130,20 @@ response:
 How a tile is pointed to a URL depends on the product, see the page of the provider in
 [docs/providers](docs/providers).
 
+### Moodle is not suitable to be an identity provider
+
+auth_musaml logs users in to Moodle, it never turns Moodle into an identity provider for
+other systems. Students upload files and teachers add HTML, scripts and activities, a
+Moodle site is not locked down enough to guard the accounts of other systems. Keep the
+accounts in a dedicated identity provider, see [docs/comparison.md](docs/comparison.md).
+
 ## Compared with auth_saml2
 
-Both plugins do SAML logins and suit different sites. See [COMPARISON.md](COMPARISON.md).
+Both plugins do SAML logins and suit different sites. See [docs/comparison.md](docs/comparison.md).
 
 Using both plugins on the same site is not recommended. They bundle their own copies of the
-XML security library, a site loads only one of them, and auth_musaml needs version 4 of it.
+XML security library, a site loads only one of them, and auth_musaml needs the latest
+release of it.
 
 ## AI disclosure
 

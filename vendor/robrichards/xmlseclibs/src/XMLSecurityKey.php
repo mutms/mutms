@@ -3,6 +3,8 @@ namespace RobRichards\XMLSecLibs;
 
 use DOMElement;
 use Exception;
+use RobRichards\XMLSecLibs\Internal\KeyIntegerSize;
+use RobRichards\XMLSecLibs\Internal\KeyTransportAlgorithms;
 use phpseclib3\Crypt\AES;
 use phpseclib3\Crypt\Common\AsymmetricKey;
 use phpseclib3\Crypt\DSA;
@@ -101,6 +103,16 @@ class XMLSecurityKey
     const DECRYPTION_FAILURE = 'Failure decrypting Data';
 
     /**
+     * Stable prefix of the exception the built-in decryptData() throws when
+     * XMLSecEnc::decryptNode() asks it to decrypt an EncryptedData encrypted
+     * directly with an RSA-1.5 key (no EncryptedKey). The built-in key
+     * implementation does not support that operation in any mode, including
+     * enableLegacyMode(). Decrypting an RSA-1.5 EncryptedKey is not affected.
+     */
+    const DIRECT_RSA15_DECRYPTION_UNSUPPORTED =
+        'Decrypting EncryptedData encrypted directly with RSA-1.5 is not supported by the built-in key implementation';
+
+    /**
      * Default allowlist of named curves for ECDSA keys (sign, verify and
      * ECKeyValue), as phpseclib curve name => OID. See $allowedECCurves.
      */
@@ -125,6 +137,58 @@ class XMLSecurityKey
      * }
      */
     private $cryptParams = array();
+
+    /** Decryption context: the content of an EncryptedData encrypted directly with this key. */
+    private const CONTEXT_DIRECT_DATA = 'direct-data';
+
+    /** Decryption context: the CipherValue of an EncryptedKey. */
+    private const CONTEXT_ENCRYPTED_KEY = 'encrypted-key';
+
+    /**
+     * The XML Encryption context of the current decryptData() dispatch:
+     * CONTEXT_DIRECT_DATA or CONTEXT_ENCRYPTED_KEY while
+     * decryptDirectEncryptedData() or decryptEncryptedKeyData() is
+     * dispatching, null otherwise (a standalone decryptData() call). Each
+     * dispatch sets its own context and restores the previous value, so a
+     * nested operation on the same key sees its own context.
+     * @var null|string
+     */
+    private $decryptionContext = null;
+
+    private const OAEP_DIGEST_ALGORITHMS = array(
+        'http://www.w3.org/2000/09/xmldsig#sha1' => 'sha1',
+        'http://www.w3.org/2001/04/xmldsig-more#sha224' => 'sha224',
+        'http://www.w3.org/2001/04/xmlenc#sha256' => 'sha256',
+        'http://www.w3.org/2001/04/xmldsig-more#sha384' => 'sha384',
+        'http://www.w3.org/2001/04/xmlenc#sha512' => 'sha512',
+    );
+
+    private const OAEP_MGF_ALGORITHMS = array(
+        'http://www.w3.org/2009/xmlenc11#mgf1sha1' => 'sha1',
+        'http://www.w3.org/2009/xmlenc11#mgf1sha224' => 'sha224',
+        'http://www.w3.org/2009/xmlenc11#mgf1sha256' => 'sha256',
+        'http://www.w3.org/2009/xmlenc11#mgf1sha384' => 'sha384',
+        'http://www.w3.org/2009/xmlenc11#mgf1sha512' => 'sha512',
+    );
+
+    /** @var array{digest: string, mgf: string, label: string}|null */
+    private $oaepParams = null;
+
+    /**
+     * RSA modulus size in bits declared by xenc:KeySize, when present.
+     *
+     * @var int|null
+     */
+    private $oaepKeySize = null;
+
+    /**
+     * Expected length in bytes of the key carried by an RSA-1.5 EncryptedKey,
+     * from the data algorithm of the EncryptedData it belongs to. Null when
+     * the data algorithm is not known. See setExpectedSessionKeySize().
+     *
+     * @var int|null
+     */
+    private $expectedSessionKeySize = null;
 
     /** @var int|string */
     public $type = 0;
@@ -274,7 +338,7 @@ class XMLSecurityKey
                 $this->cryptParams['library'] = 'phpseclib';
                 $this->cryptParams['padding'] = RSA::ENCRYPTION_OAEP;
                 $this->cryptParams['method'] = 'http://www.w3.org/2001/04/xmlenc#rsa-oaep-mgf1p';
-                $this->cryptParams['digest'] = 'sha1';
+                $this->setOAEPParameters();
                 if (is_array($params) && ! empty($params['type'])) {
                     if ($params['type'] == 'public' || $params['type'] == 'private') {
                         $this->cryptParams['type'] = $params['type'];
@@ -286,7 +350,11 @@ class XMLSecurityKey
                 $this->cryptParams['library'] = 'phpseclib';
                 $this->cryptParams['padding'] = RSA::ENCRYPTION_OAEP;
                 $this->cryptParams['method'] = 'http://www.w3.org/2009/xmlenc11#rsa-oaep';
-                $this->cryptParams['digest'] = 'sha256';
+                // Preserve programmatic encryption defaults; XML declares these explicitly.
+                $this->setOAEPParameters(
+                    'http://www.w3.org/2001/04/xmlenc#sha256',
+                    'http://www.w3.org/2009/xmlenc11#mgf1sha256'
+                );
                 if (is_array($params) && ! empty($params['type'])) {
                     if ($params['type'] == 'public' || $params['type'] == 'private') {
                         $this->cryptParams['type'] = $params['type'];
@@ -398,6 +466,53 @@ class XMLSecurityKey
     }
 
     /**
+     * Configure OAEP using XML algorithm URIs and a decoded (binary) label.
+     * Defaults here are the XML Encryption defaults, not the RSA_OAEP constructor defaults.
+     */
+    public function setOAEPParameters(
+        string $digest = 'http://www.w3.org/2000/09/xmldsig#sha1',
+        string $mgf = 'http://www.w3.org/2009/xmlenc11#mgf1sha1',
+        string $label = ''
+    ): void {
+        $algorithm = $this->getAlgorithm();
+        if ($algorithm !== self::RSA_OAEP && $algorithm !== self::RSA_OAEP_MGF1P) {
+            throw new Exception('OAEP parameters require an RSA-OAEP key');
+        }
+        if (! isset(self::OAEP_DIGEST_ALGORITHMS[$digest])) {
+            throw new Exception('Unsupported RSA-OAEP digest algorithm: '.$digest);
+        }
+        if (! isset(self::OAEP_MGF_ALGORITHMS[$mgf])) {
+            throw new Exception('Unsupported RSA-OAEP MGF algorithm: '.$mgf);
+        }
+        if ($algorithm === self::RSA_OAEP_MGF1P && self::OAEP_MGF_ALGORITHMS[$mgf] !== 'sha1') {
+            throw new Exception('rsa-oaep-mgf1p requires MGF1-SHA1');
+        }
+        $this->oaepParams = array('digest' => $digest, 'mgf' => $mgf, 'label' => $label);
+    }
+
+    /**
+     * Record the normalized xenc:KeySize (RSA modulus size in bits).
+     *
+     * Compared with the loaded key before RSA decryption. Absent means no check.
+     *
+     * @throws Exception when the key is not an RSA-OAEP key
+     */
+    public function setOAEPKeySize(int $bits): void
+    {
+        $algorithm = $this->getAlgorithm();
+        if ($algorithm !== self::RSA_OAEP && $algorithm !== self::RSA_OAEP_MGF1P) {
+            throw new Exception('OAEP key size requires an RSA-OAEP key');
+        }
+        $this->oaepKeySize = $bits;
+    }
+
+    /** @return array{digest: string, mgf: string, label: string}|null */
+    public function getOAEPParameters(): ?array
+    {
+        return $this->oaepParams;
+    }
+
+    /**
      * Retrieve the key size for the symmetric encryption algorithm..
      *
      * If the key size is unknown, or this isn't a symmetric encryption algorithm,
@@ -411,6 +526,55 @@ class XMLSecurityKey
             return null;
         }
         return $this->cryptParams['keysize'];
+    }
+
+    /**
+     * Set the length in bytes of the key that RSA-1.5 decryption with this key
+     * is expected to return, normally the key size of the data algorithm of
+     * the EncryptedData (getSymmetricKeySize() of that data key).
+     *
+     * XMLSecEnc::staticLocateKeyInfo() and XMLSecEnc::locateKeyInfo() set it
+     * on the key they return for an RSA-1.5 EncryptedKey (embedded or
+     * through a RetrievalMethod): from the base key passed to them when it
+     * is a symmetric data key, or, when no base key is passed and the lookup
+     * starts at an EncryptedData, from that EncryptedData's EncryptionMethod
+     * if its algorithm is on the allowed data algorithms. A lookup that
+     * starts at an EncryptedKey, and fromEncryptedKeyElement(), set no size;
+     * callers that build an EncryptedKey key that way can call this before
+     * XMLSecEnc::decryptKey(). The lookups set and check no size on an
+     * RSA-OAEP EncryptedKey key.
+     *
+     * With a size set, built-in RSA-1.5 decryption returns the decrypted key
+     * only when it has exactly that length, and otherwise returns random
+     * bytes of that length. With no size set (null, the default), a decrypted
+     * key of 16, 24 or 32 bytes is returned and anything else is replaced by
+     * RSA15_SESSION_KEY_SIZE random bytes, as before. RSA-OAEP decryption and
+     * subclasses that override decryptData() are not affected.
+     *
+     * Only the XML Encryption session key sizes are accepted: 16, 24 or 32
+     * bytes (AES-128, AES-192 or TripleDES, AES-256), or null. Any other
+     * value throws.
+     *
+     * @param int|null $bytes Expected key length in bytes, or null when unknown.
+     * @throws Exception
+     */
+    public function setExpectedSessionKeySize(?int $bytes): void
+    {
+        if ($bytes !== null && ! self::isPlausibleSessionKeyLength($bytes)) {
+            throw new Exception('Expected session key size must be 16, 24 or 32 bytes');
+        }
+        $this->expectedSessionKeySize = $bytes;
+    }
+
+    /**
+     * The expected RSA-1.5 decrypted key length set by
+     * setExpectedSessionKeySize(), or null when it is not known.
+     *
+     * @return int|null
+     */
+    public function getExpectedSessionKeySize(): ?int
+    {
+        return $this->expectedSessionKeySize;
     }
 
     /**
@@ -491,16 +655,16 @@ class XMLSecurityKey
      * @param bool $isCert
      * @throws Exception
      */
-    public function loadKey($key, $isFile=false, $isCert = false): void
+    public function loadKey(#[\SensitiveParameter] $key, $isFile=false, $isCert = false): void
     {
         if ($isFile) {
             $fileContents = file_get_contents($key);
             if ($fileContents === false) {
                 throw new Exception('Unable to read key from file');
             }
-            $this->key = $fileContents;
+            $loadedKey = $fileContents;
         } else {
-            $this->key = $key;
+            $loadedKey = $key;
         }
 
         /*
@@ -517,35 +681,62 @@ class XMLSecurityKey
             if ($isCert) {
                 throw new Exception('An X.509 certificate cannot be used as an HMAC key');
             }
-            if (is_string($this->key) && self::isAsymmetricKeyMaterial($this->key)) {
+            if (is_string($loadedKey) && self::isAsymmetricKeyMaterial($loadedKey)) {
                 throw new Exception('Asymmetric key material cannot be used as an HMAC key');
             }
         }
 
+        /*
+         * A symmetric (AES / 3DES) key is raw secret bytes. Refuse certificates,
+         * and check values longer than the key size for PEM-armored keys and
+         * other asymmetric encodings (DER, bare base64, ...). Values of at most
+         * the key size (generated or unwrapped session keys) are not parsed:
+         * they are too short to hold a key, so raw keys are unaffected, also
+         * one whose bytes happen to contain the text "-----BEGIN".
+         */
+        if (($this->cryptParams['type'] ?? null) === 'symmetric') {
+            if ($isCert) {
+                throw new Exception('An X.509 certificate cannot be used as a symmetric key');
+            }
+            if (is_string($loadedKey)
+                && strlen($loadedKey) > ($this->cryptParams['keysize'] ?? PHP_INT_MAX)
+                && self::isAsymmetricKeyMaterial($loadedKey)) {
+                throw new Exception('Asymmetric key material cannot be used as a symmetric key');
+            }
+        }
+
+        $certificate = null;
+        $thumbprint = null;
         if ($isCert) {
+            if (is_string($loadedKey) && KeyIntegerSize::isExceeded($loadedKey)) {
+                throw new Exception('Unable to extract certificate');
+            }
             $x509 = new X509();
-            $certData = $x509->loadX509($this->key);
+            $certData = $x509->loadX509($loadedKey);
             if (! is_array($certData)) {
                 throw new Exception('Unable to extract certificate');
             }
             $str_cert = $x509->saveX509($certData);
             $str_cert = self::requireString($str_cert, 'Unable to export certificate');
-            $this->x509Certificate = $str_cert;
-            $this->key = $str_cert;
-            $this->X509Thumbprint = self::getRawThumbprint($this->key);
-        } else {
-            $this->x509Certificate = null;
+            $certificate = $str_cert;
+            $loadedKey = $str_cert;
+            $thumbprint = self::getRawThumbprint($loadedKey);
         }
         if (($this->cryptParams['type'] ?? null) === 'symmetric') {
             if (! isset($this->cryptParams['keysize'])) {
                 throw new Exception('Unknown key size for type "' . $this->type . '".');
             }
             $keysize = $this->cryptParams['keysize'];
-            if (strlen($this->key) < $keysize) {
+            if (strlen($loadedKey) < $keysize) {
                 throw new Exception(self::DECRYPTION_FAILURE);
             }
             /* Overlong keys (e.g. RSA-unwrapped session keys) are truncated at use time. */
         }
+
+        /* Assign only after every check has passed, so a rejection leaves the previous key in place. */
+        $this->key = $loadedKey;
+        $this->x509Certificate = $certificate;
+        $this->X509Thumbprint = $thumbprint;
     }
 
     /**
@@ -567,13 +758,13 @@ class XMLSecurityKey
      *   (Proc-Type / DEK-Info), OpenSSH private keys, and PuTTY key files are
      *   recognized from their defined headers.
      *
-     * A failed parse is not key material. Arbitrary binary and base64 strings
-     * that are not valid keys remain usable as HMAC secrets.
+     * Reject ASN.1 values exceeding the key size limits before parsing.
+     * Otherwise a failed parse alone does not disqualify a binary or base64 secret.
      *
      * @param string $key
      * @return bool
      */
-    private static function isAsymmetricKeyMaterial($key)
+    private static function isAsymmetricKeyMaterial(#[\SensitiveParameter] $key)
     {
         if ($key === '') {
             return false;
@@ -595,7 +786,7 @@ class XMLSecurityKey
             return true;
         });
         try {
-            if (self::parsesAsPublicKeyOrCertificate($key)) {
+            if (KeyIntegerSize::isExceeded($key) || self::parsesAsPublicKeyOrCertificate($key)) {
                 return true;
             }
 
@@ -642,7 +833,7 @@ class XMLSecurityKey
      * @param string $key
      * @return bool
      */
-    private static function parsesAsPublicKeyOrCertificate($key)
+    private static function parsesAsPublicKeyOrCertificate(#[\SensitiveParameter] $key)
     {
         try {
             PublicKeyLoader::load($key);
@@ -679,7 +870,7 @@ class XMLSecurityKey
      * @param string $key
      * @return bool
      */
-    private static function parsesAsAsn1KeyContainer($key)
+    private static function parsesAsAsn1KeyContainer(#[\SensitiveParameter] $key)
     {
         try {
             $ber = ASN1::extractBER($key);
@@ -709,7 +900,7 @@ class XMLSecurityKey
      * @param string $key
      * @return bool
      */
-    private static function isTraditionalEncryptedPem($key)
+    private static function isTraditionalEncryptedPem(#[\SensitiveParameter] $key)
     {
         return preg_match('/(?:^|\R)Proc-Type:[ \t]*4,ENCRYPTED\b/i', $key) === 1
             && preg_match('/(?:^|\R)DEK-Info:[ \t]*\S+/i', $key) === 1;
@@ -721,7 +912,7 @@ class XMLSecurityKey
      * @param string $key
      * @return bool
      */
-    private static function isOpenSshPrivateKey($key)
+    private static function isOpenSshPrivateKey(#[\SensitiveParameter] $key)
     {
         $magic = "openssh-key-v1\0";
         if (strpos($key, $magic) !== false) {
@@ -742,7 +933,7 @@ class XMLSecurityKey
      * @param string $key
      * @return bool
      */
-    private static function isPuttyKey($key)
+    private static function isPuttyKey(#[\SensitiveParameter] $key)
     {
         return strncmp(ltrim($key), 'PuTTY-User-Key-File-', 20) === 0;
     }
@@ -755,7 +946,7 @@ class XMLSecurityKey
      * @throws Exception
      * @return string
      */
-    private function padISO10126($data, $blockSize)
+    private function padISO10126(#[\SensitiveParameter] $data, $blockSize)
     {
         if ($blockSize > 256) {
             throw new Exception('Block size higher than 256 not allowed');
@@ -815,6 +1006,20 @@ class XMLSecurityKey
         if (! isset($this->cryptParams['cipher'], $this->cryptParams['mode'])) {
             throw new Exception('Unknown symmetric cipher');
         }
+        if (! isset($this->cryptParams['keysize'])) {
+            throw new Exception('Unknown key size for type "' . $this->type . '".');
+        }
+        $keysize = $this->cryptParams['keysize'];
+        $key = $this->key;
+        if (strlen($key) < $keysize) {
+            throw new Exception(
+                'Symmetric key is shorter than the ' . $keysize . ' bytes required for type "' . $this->type . '".'
+            );
+        }
+        /* Truncate overlong keys to the algorithm size (legacy RSA-unwrapped keys). */
+        if (strlen($key) > $keysize) {
+            $key = substr($key, 0, $keysize);
+        }
         $mode = $this->cryptParams['mode'];
         if ($this->cryptParams['cipher'] === 'aes') {
             $cipher = new AES($mode);
@@ -822,11 +1027,6 @@ class XMLSecurityKey
             $cipher = new TripleDES($mode);
         } else {
             throw new Exception('Unknown symmetric cipher');
-        }
-        /* Truncate overlong keys to the algorithm size (legacy RSA-unwrapped keys). */
-        $key = $this->key;
-        if (isset($this->cryptParams['keysize']) && strlen($key) > $this->cryptParams['keysize']) {
-            $key = substr($key, 0, $this->cryptParams['keysize']);
         }
         $cipher->setKey($key);
         return $cipher;
@@ -839,7 +1039,7 @@ class XMLSecurityKey
      * @return string
      * @throws Exception
      */
-    private function encryptSymmetric($data)
+    private function encryptSymmetric(#[\SensitiveParameter] $data)
     {
         if (! isset($this->cryptParams['ivsize'], $this->cryptParams['mode'])) {
             throw new Exception('Unknown symmetric cipher parameters');
@@ -941,7 +1141,7 @@ class XMLSecurityKey
      *
      * @throws Exception
      */
-    private function configureRSAKey(AsymmetricKey $key): RSA
+    private function configureRSAKey(#[\SensitiveParameter] AsymmetricKey $key): RSA
     {
         if (! $key instanceof RSA) {
             throw new Exception('Expected an RSA key');
@@ -958,17 +1158,50 @@ class XMLSecurityKey
             if (! $configured instanceof RSA) {
                 throw new Exception('Expected an RSA key');
             }
-            if (
-                $this->cryptParams['padding'] === RSA::ENCRYPTION_OAEP ||
-                $this->cryptParams['padding'] === RSA::SIGNATURE_PSS
-            ) {
+            if ($this->cryptParams['padding'] === RSA::SIGNATURE_PSS) {
                 $configured = $configured->withMGFHash($this->cryptParams['digest']);
                 if (! $configured instanceof RSA) {
                     throw new Exception('Expected an RSA key');
                 }
             }
         }
+        if ($this->oaepParams !== null) {
+            $configured = $configured
+                ->withHash(self::OAEP_DIGEST_ALGORITHMS[$this->oaepParams['digest']])
+                ->withMGFHash(self::OAEP_MGF_ALGORITHMS[$this->oaepParams['mgf']])
+                ->withLabel($this->oaepParams['label']);
+            if (! $configured instanceof RSA) {
+                throw new Exception('Expected an RSA key');
+            }
+        }
         return $configured;
+    }
+
+    /**
+     * Load an asymmetric key with phpseclib, after checking the size of the
+     * integers it contains. A key that is too large is reported the same way
+     * as any other key phpseclib cannot read.
+     *
+     * @param mixed $key
+     * @param mixed $passphrase
+     * @throws NoKeyLoadedException
+     */
+    private static function loadKeyMaterial(#[\SensitiveParameter] $key, #[\SensitiveParameter] $passphrase = false): AsymmetricKey
+    {
+        if (is_string($key) && KeyIntegerSize::isExceeded($key)) {
+            throw new NoKeyLoadedException('Unable to read key');
+        }
+        return PublicKeyLoader::load($key, $passphrase);
+    }
+
+    /**
+     * The modulus of an RSA key is a product of odd primes, so no signature
+     * can be valid for a key with an even modulus.
+     */
+    private static function hasOddModulus(RSAPublicKey $key): bool
+    {
+        $components = $key->toString('Raw');
+        return is_array($components) && $components['n']->isOdd();
     }
 
     /**
@@ -1025,7 +1258,7 @@ class XMLSecurityKey
      *
      * @throws Exception
      */
-    private function configureECKey(AsymmetricKey $key): EC
+    private function configureECKey(#[\SensitiveParameter] AsymmetricKey $key): EC
     {
         if (! $key instanceof EC) {
             throw new Exception('Expected an EC key');
@@ -1052,7 +1285,7 @@ class XMLSecurityKey
      * @return string|null
      * @throws Exception
      */
-    public function encryptData($data)
+    public function encryptData(#[\SensitiveParameter] $data)
     {
         if (($this->cryptParams['library'] ?? null) !== 'phpseclib') {
             return null;
@@ -1064,14 +1297,19 @@ class XMLSecurityKey
             case 'symmetric':
                 return $this->encryptSymmetric($data);
             case 'public':
-                $public = $this->configureRSAKey(PublicKeyLoader::load($this->key));
+                $public = $this->configureRSAKey(self::loadKeyMaterial($this->key));
                 if (! $public instanceof RSAPublicKey) {
                     throw new Exception('Expected an RSA public key');
                 }
-                return self::requireString(
-                    $public->encrypt($data),
-                    'Failure encrypting Data (phpseclib)'
-                );
+                try {
+                    $encrypted = $public->encrypt($data);
+                } catch (\LengthException $e) {
+                    /* Raised by phpseclib when $data does not fit the modulus. A new
+                     * exception keeps phpseclib's frames, which record $data, out of
+                     * the trace. */
+                    throw new \LengthException($e->getMessage());
+                }
+                return self::requireString($encrypted, 'Failure encrypting Data (phpseclib)');
             case 'private':
                 throw new Exception('Encrypting with a private key is not supported');
             default:
@@ -1082,13 +1320,20 @@ class XMLSecurityKey
     /**
      * RSA private-key decryption with a PKCS#1 v1.5 padding-oracle countermeasure.
      *
-     * On PKCS#1 v1.5 padding failure, return random bytes of the expected
-     * session-key length (RFC 3218 §2.3.2) so callers cannot distinguish
-     * invalid padding from a valid unwrap with wrong key material.
+     * On PKCS#1 v1.5 padding failure, or a decrypted key of the wrong length,
+     * return random bytes of the expected session-key length (RFC 3218
+     * §2.3.2), so a failed unwrap returns the same length as a successful one
+     * and fails at the same later step. The expected length is
+     * $expectedSessionKeySize when set, and otherwise RSA15_SESSION_KEY_SIZE
+     * for any length other than 16, 24 or 32 bytes.
+     *
+     * For RSA-OAEP, any string phpseclib returns is the plaintext, including
+     * an empty string for zero-byte content (for example an empty element
+     * encrypted in Content mode). A failed OAEP decryption throws.
      *
      * @throws Exception
      */
-    private function decryptPrivateRsa(RSAPrivateKey $private, string $data): string
+    private function decryptPrivateRsa(#[\SensitiveParameter] RSAPrivateKey $private, string $data): string
     {
         $decrypted = false;
         try {
@@ -1096,15 +1341,19 @@ class XMLSecurityKey
         } catch (\Throwable $e) {
             $decrypted = false;
         }
-        if (is_string($decrypted) && $decrypted !== '') {
-            if (($this->cryptParams['padding'] ?? null) === RSA::ENCRYPTION_PKCS1
-                && ! self::isPlausibleSessionKeyLength(strlen($decrypted))) {
-                return random_bytes(self::RSA15_SESSION_KEY_SIZE);
-            }
-            return $decrypted;
-        }
         if (($this->cryptParams['padding'] ?? null) === RSA::ENCRYPTION_PKCS1) {
+            $expected = $this->expectedSessionKeySize;
+            if ($expected !== null) {
+                $valid = is_string($decrypted) && strlen($decrypted) === $expected;
+                return $valid ? $decrypted : random_bytes($expected);
+            }
+            if (is_string($decrypted) && self::isPlausibleSessionKeyLength(strlen($decrypted))) {
+                return $decrypted;
+            }
             return random_bytes(self::RSA15_SESSION_KEY_SIZE);
+        }
+        if (is_string($decrypted)) {
+            return $decrypted;
         }
         throw new Exception(self::DECRYPTION_FAILURE);
     }
@@ -1118,7 +1367,43 @@ class XMLSecurityKey
     }
 
     /**
+     * Load $this->key, with $this->passphrase when one is set.
+     *
+     * A key that cannot be read is reported with a new NoKeyLoadedException
+     * raised here, with the same message, and a passphrase of the wrong type
+     * with a new TypeError with the same message. The phpseclib call frames
+     * are not carried over: their recorded arguments
+     * (zend.exception_ignore_args=0) include the passphrase.
+     *
+     * @return AsymmetricKey
+     * @throws NoKeyLoadedException
+     */
+    private function loadAsymmetricKey()
+    {
+        try {
+            if ($this->passphrase !== '') {
+                return self::loadKeyMaterial($this->key, $this->passphrase);
+            }
+            return self::loadKeyMaterial($this->key);
+        } catch (NoKeyLoadedException $e) {
+            throw new NoKeyLoadedException($e->getMessage());
+        } catch (\TypeError $e) {
+            /* A passphrase that is not a string (it is a public property) fails
+             * inside phpseclib with a TypeError, whose frames record both
+             * arguments. Same class and message, no phpseclib frames. */
+            throw new \TypeError($e->getMessage());
+        }
+    }
+
+    /**
      * Decrypts the given data (string) using phpseclib.
+     *
+     * Called through decryptDirectEncryptedData() with an RSA-1.5 key, this
+     * is the built-in direct RSA-1.5 decryption path: every input that
+     * reaches it gets the same capability error (a message starting with
+     * DIRECT_RSA15_DECRYPTION_UNSUPPORTED) before key loading or RSA
+     * decryption. Called directly or through decryptEncryptedKeyData(), its
+     * behaviour is unchanged.
      *
      * @param string $data
      * @return string|null
@@ -1126,6 +1411,12 @@ class XMLSecurityKey
      */
     public function decryptData($data)
     {
+        if ($this->decryptionContext === self::CONTEXT_DIRECT_DATA && $this->getAlgorithm() === self::RSA_1_5) {
+            throw new Exception(
+                self::DIRECT_RSA15_DECRYPTION_UNSUPPORTED
+                . '; encrypt the XML content with AES-GCM and wrap the AES key with RSA-OAEP in an EncryptedKey'
+            );
+        }
         if (($this->cryptParams['library'] ?? null) !== 'phpseclib') {
             return null;
         }
@@ -1138,19 +1429,113 @@ class XMLSecurityKey
             case 'public':
                 throw new Exception('Decrypting with a public key is not supported');
             case 'private':
-                if ($this->passphrase !== '') {
-                    $private = PublicKeyLoader::load($this->key, $this->passphrase);
-                } else {
-                    $private = PublicKeyLoader::load($this->key);
-                }
+                $private = $this->loadAsymmetricKey();
                 $private = $this->configureRSAKey($private);
                 if (! $private instanceof RSAPrivateKey) {
                     throw new Exception('Expected an RSA private key');
+                }
+                /* xenc:KeySize, when present, must equal the modulus size in bits. */
+                if ($this->oaepKeySize !== null && $private->getLength() !== $this->oaepKeySize) {
+                    throw new Exception(self::DECRYPTION_FAILURE);
                 }
                 return $this->decryptPrivateRsa($private, $data);
             default:
                 throw new Exception('Unsupported key type for decryption');
         }
+    }
+
+    /**
+     * Decrypts the content of an EncryptedData encrypted directly with this
+     * key (no EncryptedKey). XMLSecEnc::decryptNode() calls it for RSA-1.5
+     * keys.
+     *
+     * The call is dispatched to decryptData(), so a provider override (a
+     * subclass that overrides decryptData() and decrypts by other means) can
+     * handle the operation itself; its result is used. Every input that
+     * reaches the built-in direct RSA-1.5 decryption path, including through
+     * parent::decryptData(), gets the same capability error
+     * (DIRECT_RSA15_DECRYPTION_UNSUPPORTED) before key loading or RSA
+     * decryption. Malformed XML or a missing CipherValue can still fail
+     * earlier, in XMLSecEnc::decryptNode(). The direct-data context applies
+     * only for the duration of this call; the previous context is restored
+     * when the call returns or throws.
+     *
+     * @internal Called by XMLSecEnc::decryptNode().
+     * @param string $data
+     * @return string|null
+     * @throws Exception
+     */
+    final public function decryptDirectEncryptedData($data)
+    {
+        return $this->decryptDataInContext($data, self::CONTEXT_DIRECT_DATA);
+    }
+
+    /**
+     * Decrypts the CipherValue of an EncryptedKey with this key.
+     * XMLSecEnc::decryptNode() calls it for RSA-1.5 keys.
+     *
+     * The call is dispatched to decryptData() in the EncryptedKey context, so
+     * the built-in implementation decrypts it as a standalone decryptData()
+     * call does, also when it runs inside another dispatch on the same key
+     * (for example a provider override that decrypts an EncryptedKey with
+     * this key while handling direct data). The previous context is restored
+     * when the call returns or throws.
+     *
+     * @internal Called by XMLSecEnc::decryptNode().
+     * @param string $data
+     * @return string|null
+     * @throws Exception
+     */
+    final public function decryptEncryptedKeyData($data)
+    {
+        return $this->decryptDataInContext($data, self::CONTEXT_ENCRYPTED_KEY);
+    }
+
+    /**
+     * @param string $data
+     * @param string $context CONTEXT_DIRECT_DATA or CONTEXT_ENCRYPTED_KEY
+     * @return string|null
+     * @throws Exception
+     */
+    private function decryptDataInContext($data, string $context)
+    {
+        $previous = $this->decryptionContext;
+        $this->decryptionContext = $context;
+        try {
+            return $this->decryptData($data);
+        } finally {
+            $this->decryptionContext = $previous;
+        }
+    }
+
+    /**
+     * Reject encryption keys before using or emitting a signature algorithm.
+     *
+     * This is a capability check, not the verification policy allowlist: legacy
+     * signature algorithms remain usable when explicitly selected by the caller.
+     *
+     * @throws Exception
+     */
+    public function assertSignatureKey(): void
+    {
+        $algorithm = $this->getAlgorithm();
+        if ($this->type === $algorithm && in_array($algorithm, [
+            self::RSA_SHA1,
+            self::RSA_SHA256,
+            self::RSA_SHA384,
+            self::RSA_SHA512,
+            self::RSA_SHA256_MGF1,
+            self::ECDSA_SHA256,
+            self::ECDSA_SHA384,
+            self::ECDSA_SHA512,
+            self::HMAC_SHA1,
+        ], true)) {
+            return;
+        }
+        throw new Exception(
+            "Key type '" . $this->type . "' cannot be used for signatures; " .
+            'use a signature key type such as XMLSecurityKey::RSA_SHA256 or XMLSecurityKey::HMAC_SHA1'
+        );
     }
 
     /**
@@ -1162,16 +1547,13 @@ class XMLSecurityKey
      */
     public function signData($data)
     {
+        $this->assertSignatureKey();
         if (! is_string($this->key)) {
             throw new Exception('Key is not loaded');
         }
         switch ($this->cryptParams['library'] ?? null) {
             case 'phpseclib':
-                if ($this->passphrase !== '') {
-                    $private = PublicKeyLoader::load($this->key, $this->passphrase);
-                } else {
-                    $private = PublicKeyLoader::load($this->key);
-                }
+                $private = $this->loadAsymmetricKey();
                 if ($this->isECDSA()) {
                     $private = $this->configureECKey($private);
                     if (! $private instanceof ECPrivateKey) {
@@ -1188,6 +1570,9 @@ class XMLSecurityKey
                     'Failure Signing Data'
                 );
             case (self::HMAC_SHA1):
+                if ($this->key === '') {
+                    throw new Exception('HMAC key is empty');
+                }
                 if (self::isAsymmetricKeyMaterial($this->key)) {
                     throw new Exception('Asymmetric key material cannot be used as an HMAC key');
                 }
@@ -1200,76 +1585,100 @@ class XMLSecurityKey
     /**
      * Verifies the data (string) against the given signature using the extension assigned to the type in the constructor.
      *
-     * Returns:
-     *  1 on succesful signature verification,
-     *  0 when signature verification failed,
-     *  -1 if an error occurred during processing.
+     * Returns an integer (never a bool):
+     *  1 on successful signature verification,
+     *  0 when the signature does not match, or the key is not a signature key.
      *
-     * NOTE: be very careful when checking the return value, because in PHP,
-     * -1 will be cast to True when in boolean context. So always check the
-     * return value in a strictly typed way, e.g. "$obj->verify(...) === 1".
+     * Throws an Exception when verification cannot be completed, for example
+     * when the key is missing, is an empty HMAC key, cannot be loaded, or is
+     * of the wrong type for the algorithm. An Exception is never reported as a return value.
+     *
+     * Existing strict checks such as "$obj->verifySignature(...) === 1" keep
+     * working for valid and mismatched signatures. A processing error now
+     * throws before the comparison runs.
      *
      * @param string $data
      * @param string $signature
-     * @return int
+     * @return int 1 or 0
+     * @throws Exception when verification could not be completed
      */
     public function verifySignature($data, $signature)
     {
+        // A non-signature key type is a failed verification, not a processing error.
+        try {
+            $this->assertSignatureKey();
+        } catch (Exception $e) {
+            return 0;
+        }
         switch ($this->cryptParams['library'] ?? null) {
             case 'phpseclib':
+                if (! is_string($this->key)) {
+                    throw new Exception('Cannot verify signature: no key has been loaded');
+                }
                 try {
-                    if (! is_string($this->key)) {
-                        return -1;
-                    }
                     if ($this->isECDSA()) {
-                        $public = $this->configureECKey(PublicKeyLoader::load($this->key));
-                        if (! $public instanceof ECPublicKey) {
-                            return -1;
-                        }
-                        /*
-                         * r || s must not be wider than twice the curve size.
-                         * Shorter values are accepted on purpose: some signers
-                         * (e.g. Apache Santuario) strip leading zero bytes, so
-                         * about 1 in 4 of their P-521 signatures are 130 bytes
-                         * instead of 132. phpseclib splits the value in half.
-                         */
-                        $maxLength = 2 * (int) ceil($public->getLength() / 8);
-                        if (strlen($signature) > $maxLength) {
+                        $public = $this->configureECKey(self::loadKeyMaterial($this->key));
+                    } else {
+                        $public = $this->configureRSAKey(self::loadKeyMaterial($this->key));
+                    }
+                } catch (Exception $e) {
+                    throw new Exception('Cannot verify signature: ' . $e->getMessage(), 0, $e);
+                }
+                if ($this->isECDSA()) {
+                    if (! $public instanceof ECPublicKey) {
+                        throw new Exception('Cannot verify signature: the key is not an EC public key');
+                    }
+                    /*
+                     * XML Signature encodes r and s at the curve width
+                     * (IEEE P1363). Some signers (e.g. Apache Santuario)
+                     * strip leading zero bytes, so about 1 in 4 of their
+                     * P-521 signatures are 130 bytes instead of 132.
+                     * phpseclib 3.0.60 requires the full width, so restore
+                     * the missing leading zeros before verify(). Overlong
+                     * values, empty values, and odd lengths are rejected.
+                     */
+                    $curveBytes = (int) ceil($public->getLength() / 8);
+                    $maxLength = 2 * $curveBytes;
+                    $sigLength = strlen($signature);
+                    if ($sigLength > $maxLength) {
+                        return 0;
+                    }
+                    if ($sigLength < $maxLength) {
+                        if ($sigLength === 0 || ($sigLength & 1) !== 0) {
                             return 0;
                         }
-                        $result = $public->verify($data, $signature);
-                        return $result === true ? 1 : 0;
+                        $half = $sigLength >> 1;
+                        $signature = str_pad(substr($signature, 0, $half), $curveBytes, "\0", STR_PAD_LEFT)
+                            . str_pad(substr($signature, $half), $curveBytes, "\0", STR_PAD_LEFT);
                     }
-                    $public = $this->configureRSAKey(PublicKeyLoader::load($this->key));
-                    if (! $public instanceof RSAPublicKey) {
-                        return -1;
-                    }
-                    $result = $public->verify($data, $signature);
-                    return $result === true ? 1 : 0;
-                } catch (Exception $e) {
-                    return -1;
+                } elseif (! $public instanceof RSAPublicKey) {
+                    throw new Exception('Cannot verify signature: the key is not an RSA public key');
+                } elseif (! self::hasOddModulus($public)) {
+                    return 0;
                 }
+                try {
+                    $result = $public->verify($data, $signature);
+                } catch (Exception $e) {
+                    throw new Exception('Cannot verify signature: ' . $e->getMessage(), 0, $e);
+                }
+                return $result === true ? 1 : 0;
             case (self::HMAC_SHA1):
                 /* Defense in depth against key/algorithm confusion: refuse to
                  * HMAC with asymmetric material even if it was assigned to
                  * $key without loadKey() (see loadKey()). */
-                if (! is_string($this->key) || self::isAsymmetricKeyMaterial($this->key)) {
-                    return -1;
+                if (! is_string($this->key)) {
+                    throw new Exception('Cannot verify signature: no HMAC key has been loaded');
+                }
+                if ($this->key === '') {
+                    throw new Exception('Cannot verify signature: the HMAC key is empty');
+                }
+                if (self::isAsymmetricKeyMaterial($this->key)) {
+                    throw new Exception('Asymmetric key material cannot be used as an HMAC key');
                 }
                 $expectedSignature = hash_hmac("sha1", $data, $this->key, true);
                 return hash_equals($expectedSignature, $signature) ? 1 : 0;
         }
-        return -1;
-    }
-
-    /**
-     * @deprecated
-     * @see getAlgorithm()
-     * @return mixed
-     */
-    public function getAlgorith()
-    {
-        return $this->getAlgorithm();
+        throw new Exception('Unsupported key type for verification');
     }
 
     /**
@@ -1407,11 +1816,7 @@ class XMLSecurityKey
         if (! is_string($this->key)) {
             throw new Exception('Key is not loaded');
         }
-        if ($this->passphrase !== '') {
-            $key = PublicKeyLoader::load($this->key, $this->passphrase);
-        } else {
-            $key = PublicKeyLoader::load($this->key);
-        }
+        $key = $this->loadAsymmetricKey();
         if ($key instanceof ECPrivateKey) {
             $key = $key->getPublicKey();
         }
@@ -1468,22 +1873,36 @@ class XMLSecurityKey
      * @param DOMElement $element The EncryptedKey-element.
      * @param int $depth
      * @param bool $allowRSA15
+     * @param array<int, string> $allowedKeyAlgorithms Key-transport allowlist (see XMLSecEnc::$allowedKeyAlgorithms;
+     *                                                 defaults to XMLSecEnc::DEFAULT_KEY_ALGORITHMS; null is a TypeError)
+     * @param array<int, string> $allowedDataAlgorithms Copied onto the inner XMLSecEnc context
+     *                                                 (defaults to XMLSecEnc::DEFAULT_DATA_ALGORITHMS).
+     *                                                     It does not affect decryption.
      * @throws Exception
      *
      * @return XMLSecurityKey The new key.
      */
-    public static function fromEncryptedKeyElement(DOMElement $element, int $depth = 0, bool $allowRSA15 = false): XMLSecurityKey
-    {
-
+    public static function fromEncryptedKeyElement(
+        DOMElement $element,
+        int $depth = 0,
+        bool $allowRSA15 = false,
+        array $allowedKeyAlgorithms = XMLSecEnc::DEFAULT_KEY_ALGORITHMS,
+        array $allowedDataAlgorithms = XMLSecEnc::DEFAULT_DATA_ALGORITHMS
+    ): XMLSecurityKey {
         $objenc = new XMLSecEnc();
         $objenc->allowRSA15KeyTransport = $allowRSA15;
+        $objenc->allowedKeyAlgorithms = $allowedKeyAlgorithms;
+        $objenc->allowedDataAlgorithms = $allowedDataAlgorithms;
         $objenc->setNode($element);
         if (! $objKey = $objenc->locateKey()) {
             throw new Exception("Unable to locate algorithm for this Encrypted Key");
         }
+        KeyTransportAlgorithms::assertAlgorithm($objKey);
         $objKey->isEncrypted = true;
         $objKey->encryptedCtx = $objenc;
-        XMLSecEnc::staticLocateKeyInfo($objKey, $element, $depth, $allowRSA15);
+        XMLSecEnc::staticLocateKeyInfo(
+            $objKey, $element, $depth, $allowRSA15, $allowedKeyAlgorithms, $allowedDataAlgorithms
+        );
         return $objKey;
     }
 

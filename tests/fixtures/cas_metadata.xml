@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Apereo CAS 8.0.7 SAML2 identity provider metadata, with the host replaced by idp.example.org
+     and the certificates replaced by a self signed one expiring in 2046. -->
+<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:shibmd="urn:mace:shibboleth:metadata:1.0" xmlns:xml="http://www.w3.org/XML/1998/namespace" xmlns:mdui="urn:oasis:names:tc:SAML:metadata:ui" entityID="https://idp.example.org/cas/idp">
+    <IDPSSODescriptor errorURL="https://idp.example.org/cas/idp/error" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol urn:oasis:names:tc:SAML:1.1:protocol urn:mace:shibboleth:1.0">
+        <Extensions>
+            <shibmd:Scope regexp="false">example.org</shibmd:Scope>
+
+            <!--
+            <mdui:UIInfo xmlns:mdui="urn:oasis:names:tc:SAML:metadata:ui">
+                <mdui:DisplayName xml:lang="en">CAS</mdui:DisplayName>
+                <mdui:Description xml:lang="en">Apereo CAS</mdui:Description>
+                <mdui:InformationURL xml:lang="en">https://apereo.org/projects/cas</mdui:InformationURL>
+                <mdui:PrivacyStatementURL xml:lang="en">https://apereo.org/projects/cas</mdui:PrivacyStatementURL>
+                <mdui:Logo height="60" width="1119" xml:lang="en">https://apereo.github.io/cas/images/cas_logo.png</mdui:Logo>
+            </mdui:UIInfo>
+            -->
+            
+        </Extensions>
+        <KeyDescriptor use="signing">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDFTCCAf2gAwIBAgIUJu+42Ob3TG1SyBVDQYaIItccPGowDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE4MzU0NloXDTQ2MTIyNzE4MzU0NlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAta6aUhVsiGB8foPtbtqSsgVxq9x6OCBlxqLeQwGE81ZD49SZ8DsvFEUsXRmKB/1J4y3QTqb38k+hPy1PDPFw8iTl1Lo8bmnwcotQq8z9avSX8bGsObMHEa/D4JwR7jNCasJToDYm21TVOe+zO+Se4fRkdSNlo5Bp/3tgoutr7UyAvvajrq29T4rg1QKM38OmbXWGMABJU3eh2Q7IBNJcoQ8ocgveOhMECwBJhRgyP4SQfMYpOd7S8s8ZX+bxKEcb2igoNb+3E0xyNQQ8ggpa5Hs61oXGrRdDvEdqGZLoqs7gjR5HkvKVYYKtrZs8MR4sgEQ7CEnywfdewWMThWIpHQIDAQABo1MwUTAdBgNVHQ4EFgQU0Y/pciwlVnUvNnluOnekj5XLtzcwHwYDVR0jBBgwFoAU0Y/pciwlVnUvNnluOnekj5XLtzcwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAJGjGDRcd08rU70xvFnkm50ZI6lrhyfHiucouN0KUq8O6057IZrTg3YbWvCnihHU8wpR5n8v1FqnZGsVaDIceNCOZ8TQPCDcHcDbPDRd6oyGMvmjOkUGg6iXwnwKjoSsLnBysHC7vyYJHqSioC1diZtmLh8oGqS8euEBUSISCVQ9u/OaWZyQ9cW7rPUNA9KL3mPxlVFbng5IaTcnkA8RtJhyEkctGNo1SJEKzd6JLZ/TqR66Vqorj/VRLM3275MBz8QYdgFvwfhJaB8vRwjnYNtxhy3ZdbnLvSTAEHGrPcr4/FQ+w74uhvy8CbPaDRnqIwhx6VO3yS0rzR5/YF1t4nw==</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </KeyDescriptor>
+        <KeyDescriptor use="encryption">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDFTCCAf2gAwIBAgIUJu+42Ob3TG1SyBVDQYaIItccPGowDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE4MzU0NloXDTQ2MTIyNzE4MzU0NlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAta6aUhVsiGB8foPtbtqSsgVxq9x6OCBlxqLeQwGE81ZD49SZ8DsvFEUsXRmKB/1J4y3QTqb38k+hPy1PDPFw8iTl1Lo8bmnwcotQq8z9avSX8bGsObMHEa/D4JwR7jNCasJToDYm21TVOe+zO+Se4fRkdSNlo5Bp/3tgoutr7UyAvvajrq29T4rg1QKM38OmbXWGMABJU3eh2Q7IBNJcoQ8ocgveOhMECwBJhRgyP4SQfMYpOd7S8s8ZX+bxKEcb2igoNb+3E0xyNQQ8ggpa5Hs61oXGrRdDvEdqGZLoqs7gjR5HkvKVYYKtrZs8MR4sgEQ7CEnywfdewWMThWIpHQIDAQABo1MwUTAdBgNVHQ4EFgQU0Y/pciwlVnUvNnluOnekj5XLtzcwHwYDVR0jBBgwFoAU0Y/pciwlVnUvNnluOnekj5XLtzcwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAJGjGDRcd08rU70xvFnkm50ZI6lrhyfHiucouN0KUq8O6057IZrTg3YbWvCnihHU8wpR5n8v1FqnZGsVaDIceNCOZ8TQPCDcHcDbPDRd6oyGMvmjOkUGg6iXwnwKjoSsLnBysHC7vyYJHqSioC1diZtmLh8oGqS8euEBUSISCVQ9u/OaWZyQ9cW7rPUNA9KL3mPxlVFbng5IaTcnkA8RtJhyEkctGNo1SJEKzd6JLZ/TqR66Vqorj/VRLM3275MBz8QYdgFvwfhJaB8vRwjnYNtxhy3ZdbnLvSTAEHGrPcr4/FQ+w74uhvy8CbPaDRnqIwhx6VO3yS0rzR5/YF1t4nw==</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </KeyDescriptor>
+
+        <!--
+        <ArtifactResolutionService Binding="urn:oasis:names:tc:SAML:1.0:bindings:SOAP-binding" 
+                                   Location="https://idp.example.org/cas/idp/profile/SAML1/SOAP/ArtifactResolution" index="1"/>
+        -->
+
+        <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+                             Location="https://idp.example.org/cas/idp/profile/SAML2/POST/SLO"/>
+
+        <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+                             Location="https://idp.example.org/cas/idp/profile/SAML2/Redirect/SLO" />
+
+        <NameIDFormat>urn:mace:shibboleth:1.0:nameIdentifier</NameIDFormat>
+        <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</NameIDFormat>
+
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+                             Location="https://idp.example.org/cas/idp/profile/SAML2/POST/SSO"/>
+
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST-SimpleSign"
+                             Location="https://idp.example.org/cas/idp/profile/SAML2/POST-SimpleSign/SSO"/>
+
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+                             Location="https://idp.example.org/cas/idp/profile/SAML2/Redirect/SSO"/>
+
+        <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP"
+                             Location="https://idp.example.org/cas/idp/profile/SAML2/SOAP/ECP"/>
+
+    </IDPSSODescriptor>
+
+    <!--
+    <AttributeAuthorityDescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:1.1:protocol urn:oasis:names:tc:SAML:2.0:protocol">
+        <Extensions>
+            <shibmd:Scope regexp="false">example.org</shibmd:Scope>
+        </Extensions>
+        <KeyDescriptor use="signing">
+            <ds:KeyInfo>
+                <ds:X509Data>
+                    <ds:X509Certificate>MIIDFTCCAf2gAwIBAgIUJu+42Ob3TG1SyBVDQYaIItccPGowDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMB4XDTI3MDEwMTE4MzU0NloXDTQ2MTIyNzE4MzU0NlowGjEYMBYGA1UEAwwPaWRwLmV4YW1wbGUub3JnMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAta6aUhVsiGB8foPtbtqSsgVxq9x6OCBlxqLeQwGE81ZD49SZ8DsvFEUsXRmKB/1J4y3QTqb38k+hPy1PDPFw8iTl1Lo8bmnwcotQq8z9avSX8bGsObMHEa/D4JwR7jNCasJToDYm21TVOe+zO+Se4fRkdSNlo5Bp/3tgoutr7UyAvvajrq29T4rg1QKM38OmbXWGMABJU3eh2Q7IBNJcoQ8ocgveOhMECwBJhRgyP4SQfMYpOd7S8s8ZX+bxKEcb2igoNb+3E0xyNQQ8ggpa5Hs61oXGrRdDvEdqGZLoqs7gjR5HkvKVYYKtrZs8MR4sgEQ7CEnywfdewWMThWIpHQIDAQABo1MwUTAdBgNVHQ4EFgQU0Y/pciwlVnUvNnluOnekj5XLtzcwHwYDVR0jBBgwFoAU0Y/pciwlVnUvNnluOnekj5XLtzcwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAJGjGDRcd08rU70xvFnkm50ZI6lrhyfHiucouN0KUq8O6057IZrTg3YbWvCnihHU8wpR5n8v1FqnZGsVaDIceNCOZ8TQPCDcHcDbPDRd6oyGMvmjOkUGg6iXwnwKjoSsLnBysHC7vyYJHqSioC1diZtmLh8oGqS8euEBUSISCVQ9u/OaWZyQ9cW7rPUNA9KL3mPxlVFbng5IaTcnkA8RtJhyEkctGNo1SJEKzd6JLZ/TqR66Vqorj/VRLM3275MBz8QYdgFvwfhJaB8vRwjnYNtxhy3ZdbnLvSTAEHGrPcr4/FQ+w74uhvy8CbPaDRnqIwhx6VO3yS0rzR5/YF1t4nw==</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </KeyDescriptor>
+        <AttributeService Binding="urn:oasis:names:tc:SAML:1.0:bindings:SOAP-binding" Location="https://idp.example.org/cas/idp/profile/SAML1/SOAP/AttributeQuery"/>
+        <AttributeService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" Location="https://idp.example.org/cas/idp/profile/SAML2/SOAP/AttributeQuery"/>
+    </AttributeAuthorityDescriptor>
+    -->
+    
+    <!--
+    <Organization>
+        <OrganizationName xml:lang="en">Institution Name</OrganizationName>
+        <OrganizationDisplayName xml:lang="en">Institution DisplayName</OrganizationDisplayName>
+        <OrganizationURL xml:lang="en">URL</OrganizationURL>
+    </Organization>
+    <ContactPerson contactType="administrative">
+        <GivenName>John Smith</GivenName>
+        <EmailAddress>jsmith@example.org</EmailAddress>
+    </ContactPerson>
+    <ContactPerson contactType="technical">
+        <GivenName>John Smith</GivenName>
+        <EmailAddress>jsmith@example.org</EmailAddress>
+    </ContactPerson>
+    <ContactPerson contactType="support">
+        <GivenName>IT Services Support</GivenName>
+        <EmailAddress>support@example.org</EmailAddress>
+    </ContactPerson>
+    -->
+</EntityDescriptor>
